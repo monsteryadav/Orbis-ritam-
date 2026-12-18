@@ -548,6 +548,23 @@ def api_v1_servers_sandbox():
     orbis_servers.set_sandbox_html(d.get("html") or "")
     return jsonify({"ok": True})
 
+
+@app.route("/api/v1/agents/chat", methods=["POST"])
+def api_v1_agent_chat():
+    if "user" not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    d = request.get_json(silent=True) or {}
+    ag_name = (d.get("agent") or "Orbis Coordinator").strip()
+    prompt = (d.get("prompt") or "").strip()
+    if not prompt:
+        return jsonify({"error": "Prompt required"}), 400
+    ag = next((a for a in agent_registry.list() if a.get("name") == ag_name), {})
+    persona = f"You are acting as agent '{ag_name}' (Category: {ag.get('category','General')}, Skills: {', '.join(ag.get('skills',[]))}). Role: {ag.get('description','Workspace assistant')}."
+    mem_path = os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json"))
+    reply = orbis_intel.query_orbis(f"{persona}\nTask: {prompt}", is_admin=(get_current_role()=="admin"), memory_file=mem_path)
+    orbis_memory.append({"type": "AGENT_CHAT", "agent": ag_name, "prompt": prompt, "reply": reply[:240]})
+    return jsonify({"ok": True, "agent": ag_name, "reply": reply})
+
 if __name__ == "__main__":
     orbis_servers.start_dual_servers()
     app.run(host="0.0.0.0", port=8080, debug=False)

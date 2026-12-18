@@ -84,7 +84,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
       {% if role in ("admin", "employee") %}<div class="card"><h3>Queue Workflow</h3><form onsubmit="createWorkflow(event)">
         <input name="title" placeholder="Workflow title..." required>
         <input name="agent_id" placeholder="Agent ID or role (e.g. ops-auditor)">
-        <input name="target" placeholder="Optional .py script (e.g. hello.py)">
+        <input name="target" placeholder="Target: ritam.json or .py script (e.g. hello.py)">
         <button class="btn" type="submit">Submit for Approval</button>
       </form></div>{% endif %}
       <div class="card"><h3>Governance Policy Checklist</h3>
