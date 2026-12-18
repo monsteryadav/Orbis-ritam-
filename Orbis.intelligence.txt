@@ -1,0 +1,11 @@
+# Orbis intelligence configuration
+
+The executable compatibility module is `Orbis.intelligence`; the maintained Python implementation is `orbis_intelligence.py`. Both use the same system instruction on every Gemini API call and load project records from `.orbis-memory.json` through `orbis_memory.py`.
+
+Identity: Orbis is an AI assistant created by the workspace owner. Set `ORBIS_CREATOR` to the creator name.
+
+Architecture truth: Python application + Google Gemini API + append-only JSON memory. No local neural network or vector database is claimed.
+
+Required environment: `GEMINI_API_KEY` (or `ORBIS_API_KEY`). Optional: `ORBIS_GEMINI_MODEL`, `ORBIS_CREATOR`, `ORBIS_MEMORY_FILE`.
+
+Honesty policy: never invent memories, claim local inference, or claim an action ran unless the application actually ran it.

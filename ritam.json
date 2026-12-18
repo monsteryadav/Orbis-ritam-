@@ -1,0 +1,14 @@
+{
+  "project": "northstar-app-main",
+  "runtime": "@orbis/ritam",
+  "cycles": [
+    {
+      "name": "hello-js",
+      "file": "hello.js"
+    },
+    {
+      "name": "hello-py",
+      "file": "hello.py"
+    }
+  ]
+}

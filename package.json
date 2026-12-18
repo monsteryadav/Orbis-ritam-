@@ -1,0 +1,48 @@
+{
+  "name": "orbis-ritam-cli",
+  "version": "2.1.0",
+  "description": "Polyglot runtime orchestrator with durable JSON memory, Gemini-backed truthful intelligence, agent registry and approval workflows.",
+  "main": "bin/orbis-ritam.js",
+  "bin": {
+    "orbis": "bin/orbis-ritam.js",
+    "ritam": "bin/orbis-ritam.js"
+  },
+  "scripts": {
+    "start": "node bin/orbis-ritam.js",
+    "test": "node --check bin/orbis-ritam.js && node --check orbis-ritam.js && node --check sdk/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/monsteryadav/orbis-ritam.git"
+  },
+  "homepage": "https://orbisritam.dev",
+  "keywords": [
+    "orbis",
+    "ritam",
+    "cli",
+    "orchestrator",
+    "polyglot",
+    "context-graph",
+    "deterministic",
+    "ai-memory"
+  ],
+  "author": "Orbis Ritam <dev@orbisritam.dev>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "exports": {
+    ".": "./bin/orbis-ritam.js",
+    "./sdk": "./sdk/index.js"
+  },
+  "files": [
+    "bin/",
+    "sdk/",
+    "orbis_sdk.py",
+    "orbis_memory.py",
+    "orbis_automation.py",
+    "orbis_intelligence.py",
+    "Orbis.intelligence",
+    "README.md"
+  ]
+}

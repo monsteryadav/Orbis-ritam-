@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbis.ai · Company OS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#070A13;color:#F8FAFC;min-height:100vh}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#0B1020;border-bottom:1px solid #1E293B}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#F8FAFC;letter-spacing:.04em}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nb{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:8px;border:1px solid #1E293B;background:#0F172A;color:#CBD5E1;font-size:12.5px;font-weight:600;text-decoration:none}
+.nb:hover,.nb.active{background:#1E1B4B;border-color:#6366F1;color:#FFF}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 14px 70px}
+.subnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:12px 14px;background:#0F172A;border:1px solid #1E293B;border-radius:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{padding:8px 13px;border-radius:10px;border:1px solid #1E293B;background:#0B1020;color:#94A3B8;font-size:12.5px;font-weight:600;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,#4F46E5,#3730A3);color:#FFF;border-color:#6366F1}
+.stats{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#94A3B8}.stats b{color:#38BDF8;font-size:13.5px}
+.pane{display:none}.pane.active{display:block}
+.grid-2{display:grid;grid-template-columns:280px 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:240px 1fr 260px;gap:14px}
+@media(max-width:860px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card{background:#0F172A;border:1px solid #1E293B;border-radius:14px;padding:15px;margin-bottom:14px}
+.card h3{font-size:14.5px;margin-bottom:10px;color:#F8FAFC;display:flex;align-items:center;justify-content:space-between}
+input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radius:9px;border:1px solid #1E293B;background:#060913;color:#F8FAFC;font-size:13px}
+.btn{padding:8px 13px;border-radius:9px;border:none;background:#4F46E5;color:#FFF;font-weight:600;font-size:12.5px;cursor:pointer}
+.btn-ok{background:#059669}.btn-no{background:#DC2626}.btn-sm{padding:6px 10px;font-size:12px}
+.cat-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cat-pill{padding:5px 11px;border-radius:999px;border:1px solid #1E293B;background:#0B1020;color:#94A3B8;font-size:12px;cursor:pointer}
+.cat-pill.active{background:#1E1B4B;color:#A5B4FC;border-color:#6366F1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;background:#1E1B4B;color:#A5B4FC;border:1px solid rgba(129,140,248,.3);margin:2px 4px 2px 0}
+.dot-on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;margin-right:6px}
+.st-pending_approval{color:#FBBF24}.st-approved{color:#34D399}.st-rejected{color:#F87171}
+.muted{color:#94A3B8;font-size:12.5px;line-height:1.45}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#CBD5E1;padding:6px 0;border-bottom:1px solid #1E293B}
+.chat-log{height:240px;overflow-y:auto;background:#060913;border:1px solid #1E293B;border-radius:10px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.bubble{padding:8px 11px;border-radius:10px;font-size:13px;max-width:88%;white-space:pre-wrap}
+.bubble.u{align-self:flex-end;background:#312E81;color:#FFF}.bubble.a{align-self:flex-start;background:#111827;border:1px solid #1E293B}
+</style></head><body>{{ topbar|safe }}
+<div class="wrap">
+  <div class="subnav">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('agents',this)">AI Agents ({{ agents|length }})</button>
+      {% if role in ("admin", "employee") %}<button class="tab" onclick="showTab('approvals',this)">Approvals ({{ pending_count }})</button>{% endif %}
+      {% if role in ("admin", "employee") %}<button class="tab" onclick="showTab('brain',this)">Knowledge Brain ({{ memory|length }})</button>{% endif %}
+      <button class="tab" onclick="showTab('chat',this)">Chat &amp; Agents</button>
+      {% if role == "admin" %}<button class="tab" onclick="showTab('users',this)">Users &amp; Roles ({{ users|length }})</button>{% endif %}
+    </div>
+    <div class="stats"><span class="badge" style="border-color:#F59E0B;color:#FBBF24">ROLE: {{ (role or "user")|upper }}</span>
+      <span>Agents: <b>{{ agents|length }}</b></span><span>Workflows: <b>{{ workflows|length }}</b></span>
+      <span>Pending: <b>{{ pending_count }}</b></span>{% if role in ("admin", "employee") %}<span>Memory: <b>{{ memory|length }}</b></span>{% endif %}
+    </div>
+  </div>
+  <div id="tab-agents" class="pane active"><div class="grid-2">
+    {% if role in ("admin", "employee") %}<div class="card"><h3>Register Agent</h3><form onsubmit="createAgent(event)">
+      <input name="name" placeholder="Agent Name (e.g. Ops Auditor)" required>
+      <select name="category"><option>Operations</option><option>Engineering</option><option>Finance</option><option>Legal</option><option>Sales &amp; CRM</option></select>
+      <textarea name="description" rows="2" placeholder="Role & responsibility..."></textarea>
+      <input name="skills" placeholder="Skills (comma-separated)">
+      <button class="btn" type="submit">+ Create Agent</button>
+    </form></div>{% else %}<div class="card"><h3>Workspace Access</h3><p class="muted">Standard User mode: view active agents, view active agents or collaborate in Chat &amp; Agents.</p></div>{% endif %}
+    <div>
+      <div class="cat-bar">
+        <button class="cat-pill active" onclick="filterCat('ALL',this)">All</button>
+        <button class="cat-pill" onclick="filterCat('Operations',this)">Operations</button>
+        <button class="cat-pill" onclick="filterCat('Engineering',this)">Engineering</button>
+        <button class="cat-pill" onclick="filterCat('Finance',this)">Finance</button>
+        <button class="cat-pill" onclick="filterCat('Legal',this)">Legal</button>
+        <button class="cat-pill" onclick="filterCat('Sales & CRM',this)">Sales &amp; CRM</button>
+      </div>
+      <div class="cards">{% for a in agents %}
+        <div class="card agent-item" data-cat="{{ a.category }}">
+          <h3><span><span class="dot-on"></span>{{ a.name }}</span><span style="display:flex;align-items:center;gap:6px"><span class="badge">{{ a.category }}</span>{% if role == "admin" %}<button type="button" class="btn btn-no btn-sm" title="Remove Agent" onclick="delAgent('{{ a.id }}')">🗑</button>{% endif %}</span></h3>
+          <p class="muted" style="margin-bottom:8px">{{ a.description or 'Configured role agent.' }}</p>
+          <div>{% for s in a.skills %}<span class="badge">{{ s }}</span>{% endfor %}</div>
+        </div>
+      {% else %}<div class="card"><p class="muted">No agents registered yet.</p></div>{% endfor %}</div>
+    </div>
+  </div></div>
+  <div id="tab-approvals" class="pane"><div class="grid-2">
+    <div>
+      {% if role in ("admin", "employee") %}<div class="card"><h3>Queue Workflow</h3><form onsubmit="createWorkflow(event)">
+        <input name="title" placeholder="Workflow title..." required>
+        <input name="agent_id" placeholder="Agent ID or role (e.g. ops-auditor)">
+        <input name="target" placeholder="Optional .py script (e.g. hello.py)">
+        <button class="btn" type="submit">Submit for Approval</button>
+      </form></div>{% endif %}
+      <div class="card"><h3>Governance Policy Checklist</h3>
+        <div class="chk">✔ Human-in-the-loop sign-off required</div>
+        <div class="chk">✔ Reviewer identity &amp; timestamp logged</div>
+        <div class="chk">✔ Single-decision lock (no replay)</div>
+      </div>
+    </div>
+    <div>{% for w in workflows|reverse %}
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <div><strong>{{ w.title }}</strong><div class="muted">ID: {{ w.id }} · Status: <b class="st-{{ w.status }}">{{ w.status }}</b></div></div>
+        {% if w.status == 'pending_approval' and role == 'admin' %}<div style="display:flex;gap:8px">
+          <button class="btn btn-ok btn-sm" onclick="decideWf('{{ w.id }}','approved')">Approve</button>
+          <button class="btn btn-no btn-sm" onclick="decideWf('{{ w.id }}','rejected')">Reject</button>
+        </div>{% endif %}
+      </div>
+    {% else %}<div class="card"><p class="muted">No workflows queued yet.</p></div>{% endfor %}</div>
+  </div></div>
+  {% if role in ("admin", "employee") %}<div id="tab-brain" class="pane"><div class="grid-2">
+    <div class="card"><h3>Connected Context Sources</h3>
+      <div class="chk"><span>● .orbis-memory.json</span><b style="margin-left:auto;color:#38BDF8">{{ memory|length }}</b></div>
+      <div class="chk"><span>● .orbis-agents.json</span><b style="margin-left:auto;color:#38BDF8">{{ agents|length }}</b></div>
+      <div class="chk"><span>● .orbis-workflows.json</span><b style="margin-left:auto;color:#38BDF8">{{ workflows|length }}</b></div>
+    </div>
+    <div class="card"><h3>Context Graph Explorer</h3>
+      <input id="memQ" placeholder="Search .orbis-memory.json records..." oninput="searchMem(this.value)">
+      <div id="memList">{% for m in memory[-20:]|reverse %}
+        <div style="padding:9px 0;border-bottom:1px solid #1E293B">
+          <span class="badge">{{ m.type or 'FACT' }}</span> <span class="muted">{{ m.timestamp or '' }}</span>
+          <div style="margin-top:4px;font-size:13px">{{ m.content or m.output or m.message or m }}</div>
+        </div>
+      {% endfor %}</div>
+    </div>
+  </div></div>
+  <div id="tab-chat" class="pane"><div class="grid-3">
+    <div class="card"><h3>Active Roster</h3>
+      <select id="activeAgent"><option value="Orbis Coordinator">Orbis Coordinator</option>
+        {% for a in agents %}<option value="{{ a.name }}">{{ a.name }} ({{ a.category }})</option>{% endfor %}
+      </select><p class="muted">Select an agent to frame instructions and escalate actions.</p>
+    </div>
+    <div class="card"><h3>Agent Console</h3>
+      <div class="chat-log" id="osChatLog"><div class="bubble a">Ready. Instruct an agent or escalate a task for approval.</div></div>
+      <form onsubmit="sendOsChat(event)" style="display:flex;gap:8px">
+        <input id="osPrompt" placeholder="Instruct active agent..." style="margin:0" required>
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+    <div class="card"><h3>Quick Escalation</h3><p class="muted" style="margin-bottom:10px">Queue the last instruction for sign-off:</p>
+      <button class="btn" style="width:100%" onclick="escalateLast()">+ Queue Last Task</button>
+    </div>
+  </div></div>
+</div>
+
+  {% if role == "admin" %}
+  <div id="tab-users" class="pane"><div class="card"><h3>Admin User &amp; Role Manager</h3>
+    {% for email, u in users.items() %}
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1E293B">
+      <div><strong>{{ u.name or email }}</strong><div class="muted">{{ email }} · Current: <b>{{ (u.role or 'user')|upper }}</b></div></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm" style="background:#1E293B" onclick="setRole('{{ email }}','user')">User</button>
+        <button class="btn btn-sm" style="background:#0284C7" onclick="setRole('{{ email }}','employee')">Employee</button>
+        <button class="btn btn-sm" style="background:#D97706" onclick="setRole('{{ email }}','admin')">Admin</button>
+      </div>
+    </div>
+    {% else %}<p class="muted">No registered users in users.json yet.</p>{% endfor %}
+  </div></div>
+  {% endif %}
+
+{% endif %}
+<script>
+let lastTask='';
+async function setRole(email,role){const r=await fetch('/api/v1/users/role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,role})});if(r.ok)location.reload();else alert((await r.json()).error||'Error');}
+function showTab(id,el){document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');el.classList.add('active');}
+function filterCat(cat,el){document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.agent-item').forEach(c=>c.style.display=(cat==='ALL'||c.dataset.cat===cat)?'':'none');}
+async function delAgent(id){const r=await fetch('/api/v1/agents/'+encodeURIComponent(id),{method:'DELETE'});if(r.ok)location.reload();}
+async function createAgent(e){e.preventDefault();const f=e.target;const r=await fetch('/api/v1/agents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name.value,category:f.category.value,description:f.description.value,skills:f.skills.value.split(',').map(s=>s.trim()).filter(Boolean)})});if(r.ok)location.reload();}
+async function createWorkflow(e){e.preventDefault();const f=e.target;const r=await fetch('/api/v1/workflows',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:f.title.value,agent_id:f.agent_id.value,target:f.target.value})});if(r.ok)location.reload();}
+async function decideWf(id,decision){const r=await fetch('/api/v1/workflows/'+encodeURIComponent(id)+'/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})});if(r.ok)location.reload();}
+async function searchMem(q){const r=await fetch('/api/v1/memory?q='+encodeURIComponent(q));if(!r.ok)return;const rows=await r.json();const box=document.getElementById('memList');box.innerHTML='';rows.slice(-20).reverse().forEach(m=>{const d=document.createElement('div');d.style.cssText='padding:9px 0;border-bottom:1px solid #1E293B';d.textContent='['+(m.type||'FACT')+'] '+(m.content||m.output||m.message||JSON.stringify(m));box.appendChild(d);});}
+function sendOsChat(e){e.preventDefault();const i=document.getElementById('osPrompt'),ag=document.getElementById('activeAgent').value,t=i.value.trim();if(!t)return;lastTask=ag+': '+t;i.value='';const l=document.getElementById('osChatLog');l.innerHTML+=`<div class="bubble u">[${ag}] ${t.replace(/</g,'&lt;')}</div><div class="bubble a">Logged under ${ag}. Click "+ Queue Last Task" to send to Approvals.</div>`;l.scrollTop=l.scrollHeight;}
+async function escalateLast(){if(!lastTask)return alert('Send a task first.');const r=await fetch('/api/v1/workflows',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:lastTask,agent_id:document.getElementById('activeAgent').value})});if(r.ok)location.reload();}
+</script></body></html>

@@ -1,0 +1,3 @@
+"""Compatibility entry point used by the original Flask application."""
+from orbis_intelligence import query_orbis, get_server_ip, SYSTEM_INSTRUCTION
+__all__ = ["query_orbis", "get_server_ip", "SYSTEM_INSTRUCTION"]

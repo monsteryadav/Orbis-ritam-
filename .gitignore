@@ -1,0 +1,11 @@
+.env
+.backup/
+users.json
+site_config.json
+orbis_repos.json
+sandbox_preview.html
+.orbis-agents.json
+.orbis-workflows.json
+.orbis-memory.json
+__pycache__/
+*.pyc
