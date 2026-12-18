@@ -20,7 +20,9 @@ orbis_intel = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(orbis_intel)
 
 app = Flask(__name__)
+import pathlib
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_DIR = pathlib.Path(PROJECT_DIR)
 app.secret_key = os.environ.get("ORBIS_SECRET_KEY") or secrets.token_hex(32)
 DATA_FILE, CONFIG_FILE, REPOS_FILE = "users.json", "site_config.json", "orbis_repos.json"
 ADMIN_EMAIL = os.environ.get("ORBIS_ADMIN_EMAIL", "admin@northstar.com")
