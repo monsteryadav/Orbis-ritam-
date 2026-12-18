@@ -6,6 +6,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.serving import make_server
 from orbis_memory import OrbisMemory
 import orbis_servers
+from primary_memory import PrimaryMemory
+from orbis_twin_router import check_master_command, ask_twin
 from orbis_automation import AgentRegistry, WorkflowQueue, _write as _auto_write
 
 if os.path.exists(".env"):
@@ -47,7 +49,7 @@ SHARED_HEAD = """<link rel="preconnect" href="https://googleapis.com"><link href
 
 def log_audit(actor, action):
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "local").split(",")[0].strip()
-    AUDIT_LOGS.insert(0, {"ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "actor": actor, "action": action, "ip": ip})
+    AUDIT_LOGS.insert(0, {"ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "actor": actor, "action": action, "ip": ip}); PrimaryMemory().record("APP_EVENT", f"{actor}: {action}")
     del AUDIT_LOGS[30:]
 
 def save_config(cfg):
@@ -216,7 +218,8 @@ body{background:#070A13;color:#F8FAFC;min-height:100vh;display:flex;flex-directi
     <button type="button" class="chip" onclick="sendChip('Write a Flask route with JSON validation')">⚡ Flask Route</button>
     <button type="button" class="chip" onclick="sendChip('Create a dark obsidian HTML dashboard card')">🎨 HTML Template</button>
     <button type="button" class="chip" onclick="sendChip('Debug this Python function for edge cases')">🔍 Debug Code</button>
-    <button type="button" class="chip" onclick="sendChip('Build a clean Python API wrapper with retries')">📦 API Wrapper</button>
+    <button type="button" class="chip" onclick="sendChip('@ritam Summarize all registered AI agents and pending workflows')">◈ @ritam Agents</button>
+    <button type="button" class="chip" onclick="sendChip('@both Propose and assign the next workspace upgrade')">✦ @both Council</button>
   </div>
   <div class="chat" id="chatBox">
     {% for m in chat %}
@@ -307,12 +310,14 @@ def orbis_ai_logout(): session.pop("orbis_ai_user", None); return redirect("/orb
 def orbis_ai_route():
     usr = session.get("orbis_ai_user"); logged_in = bool(usr); adm = (usr == ADMIN_EMAIL)
     u = load_users() if logged_in else {}
-    name = ADMIN_NAME if adm else (u.get(usr, {}).get("name", "Developer") if logged_in else "Guest")
+    name = "Satyam" if (adm or session.get("is_master")) else (u.get(usr, {}).get("name", "Developer") if logged_in else "Guest")
     chat_list = u[usr].setdefault("orbis_chat", []) if logged_in and usr in u else session.setdefault("guest_chat", [])
     if request.method == "POST":
         q = request.form.get("prompt", "").strip()
         if q:
-            ans = orbis_intel.query_orbis(q, is_admin=adm, memory_file=os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json")))
+            handled, ans = check_master_command(q, session)
+            if not handled:
+                ans = ask_twin(q, default_sibling="orbis", is_master=bool(adm or session.get("is_master")), memory_file=os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json")))
             chat_list.append({"q": q, "a": ans}); del chat_list[:-30]
             if logged_in and usr in u: save_users(u)
             else: session.modified = True
@@ -401,7 +406,7 @@ def api_v1_agents():
     if request.method == "POST":
         d = request.get_json(silent=True) or {}
         ag = agent_registry.create(name=d.get("name",""), category=d.get("category","Operations"), description=d.get("description",""), skills=d.get("skills",[]))
-        return jsonify(ag), 201
+        PrimaryMemory().record("AGENT_CREATED", f"Agent {ag.get('name')} ({ag.get('category')})", "ritam"); return jsonify(ag), 201
     return jsonify(agent_registry.list_agents())
 
 @app.route("/api/v1/workflows", methods=["GET", "POST"])
@@ -424,7 +429,7 @@ def api_v1_workflow_decision(workflow_id):
             if ex is not None:
                 orbis_memory.append({"type":"CYCLE","step":f"workflow:{workflow_id}","status":"SUCCESS" if ex.get("ok") else "FAILED","output":ex.get("out") or ex.get("err") or ""})
                 wf["execution"] = ex
-        return jsonify(wf)
+        PrimaryMemory().record("WORKFLOW_DECISION", f"Workflow {workflow_id} -> {wf.get('status')}", "ritam"); return jsonify(wf)
     except (KeyError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
 
@@ -561,7 +566,9 @@ def api_v1_agent_chat():
     ag = next((a for a in agent_registry.list() if a.get("name") == ag_name), {})
     persona = f"You are acting as agent '{ag_name}' (Category: {ag.get('category','General')}, Skills: {', '.join(ag.get('skills',[]))}). Role: {ag.get('description','Workspace assistant')}."
     mem_path = os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json"))
-    reply = orbis_intel.query_orbis(f"{persona}\nTask: {prompt}", is_admin=(get_current_role()=="admin"), memory_file=mem_path)
+    handled, reply = check_master_command(prompt, session)
+    if not handled:
+        reply = ask_twin(f"{persona}\nTask: {prompt}", default_sibling="ritam", is_master=bool(get_current_role()=="admin" or session.get("is_master")), memory_file=mem_path)
     orbis_memory.append({"type": "AGENT_CHAT", "agent": ag_name, "prompt": prompt, "reply": reply[:240]})
     return jsonify({"ok": True, "agent": ag_name, "reply": reply})
 

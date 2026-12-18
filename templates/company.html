@@ -105,6 +105,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
   </div></div>
   {% if role in ("admin", "employee") %}<div id="tab-brain" class="pane"><div class="grid-2">
     <div class="card"><h3>Connected Context Sources</h3>
+      <div class="chk"><span>● .orbis-primary-memory.json</span><b style="margin-left:auto;color:#F59E0B">LIVE</b></div>
       <div class="chk"><span>● .orbis-memory.json</span><b style="margin-left:auto;color:#38BDF8">{{ memory|length }}</b></div>
       <div class="chk"><span>● .orbis-agents.json</span><b style="margin-left:auto;color:#38BDF8">{{ agents|length }}</b></div>
       <div class="chk"><span>● .orbis-workflows.json</span><b style="margin-left:auto;color:#38BDF8">{{ workflows|length }}</b></div>
@@ -125,7 +126,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
         {% for a in agents %}<option value="{{ a.name }}">{{ a.name }} ({{ a.category }})</option>{% endfor %}
       </select><p class="muted">Select an agent to frame instructions and escalate actions.</p>
     </div>
-    <div class="card"><h3>Agent Console</h3>
+    <div class="card"><h3><span>◈ Ritam AI · Agent Console</span><span style="display:flex;gap:5px"><button type="button" class="btn btn-sm" style="background:#1E293B" onclick="prefillOs('@orbis ')">✦ @orbis</button><button type="button" class="btn btn-sm" style="background:#1E293B" onclick="prefillOs('@both ')">◈ @both</button><button type="button" class="btn btn-sm" style="background:#7F1D1D" onclick="prefillOs('forget: ')">🧹 Forget</button></span></h3>
       <div class="chat-log" id="osChatLog"><div class="bubble a">Ready. Instruct an agent or escalate a task for approval.</div></div>
       <form onsubmit="sendOsChat(event)" style="display:flex;gap:8px">
         <input id="osPrompt" placeholder="Instruct active agent..." style="margin:0" required>
@@ -156,6 +157,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
 {% endif %}
 <script>
 let lastTask='';
+function prefillOs(p){const i=document.getElementById('osPrompt')||document.getElementById('chatInput');if(i){i.value=p;i.focus();}}
 async function setRole(email,role){const r=await fetch('/api/v1/users/role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,role})});if(r.ok)location.reload();else alert((await r.json()).error||'Error');}
 function showTab(id,el){document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');el.classList.add('active');}
 function filterCat(cat,el){document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.agent-item').forEach(c=>c.style.display=(cat==='ALL'||c.dataset.cat===cat)?'':'none');}

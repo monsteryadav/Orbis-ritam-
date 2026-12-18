@@ -9,3 +9,5 @@ sandbox_preview.html
 .orbis-memory.json
 __pycache__/
 *.pyc
+
+.orbis-primary-memory.json
