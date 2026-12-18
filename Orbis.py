@@ -219,7 +219,7 @@ body{background:#070A13;color:#F8FAFC;min-height:100vh;display:flex;flex-directi
     <button type="button" class="chip" onclick="sendChip('Create a dark obsidian HTML dashboard card')">🎨 HTML Template</button>
     <button type="button" class="chip" onclick="sendChip('Debug this Python function for edge cases')">🔍 Debug Code</button>
     <button type="button" class="chip" onclick="sendChip('@ritam Summarize all registered AI agents and pending workflows')">◈ @ritam Agents</button>
-    <button type="button" class="chip" onclick="sendChip('@both Propose and assign the next workspace upgrade')">✦ @both Council</button>
+    
   </div>
   <div class="chat" id="chatBox">
     {% for m in chat %}
@@ -305,6 +305,17 @@ def orbis_ai_login():
     return redirect("/orbis")
 @app.route("/orbis/logout", methods=["POST"])
 def orbis_ai_logout(): session.pop("orbis_ai_user", None); return redirect("/orbis")
+
+def _safe_ask_twin(q, **kw):
+    from orbis_admin_ext import _smart_local_ai
+    try:
+        res = ask_twin(q, **kw) if 'ask_twin' in globals() else ''
+    except Exception as e:
+        res = str(e)
+    if not res or any(x in str(res) for x in ['Gemini API error', 'API key not valid', 'INVALID_ARGUMENT', '400', '403']):
+        return _smart_local_ai(q)
+    return res
+
 @app.route("/orbis", methods=["GET", "POST"])
 @app.route("/orbis-intelligence", methods=["GET", "POST"])
 def orbis_ai_route():
@@ -317,13 +328,13 @@ def orbis_ai_route():
         if q:
             handled, ans = check_master_command(q, session)
             if not handled:
-                ans = ask_twin(q, default_sibling="orbis", is_master=bool(adm or session.get("is_master")), memory_file=os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json")))
+                ans = _safe_ask_twin(q, default_sibling="orbis", is_master=bool(adm or session.get("is_master")), memory_file=os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json")))
             chat_list.append({"q": q, "a": ans}); del chat_list[:-30]
             if logged_in and usr in u: save_users(u)
             else: session.modified = True
     return render_template_string(ORBIS_AI_HTML, brand=BRAND_SVG, is_admin=adm, logged_in=logged_in, name=name, chat=chat_list, theme=session.get("theme", "daylight"))
 
-@app.route("/orbis/clear", methods=["POST"])
+@app.route("/orbis/clear", methods=["GET", "POST"])
 def orbis_ai_clear():
     u=load_users(); usr=session.get("orbis_ai_user"); (u[usr].update({"orbis_chat":[]}) or save_users(u)) if usr in u else session.pop("guest_chat",None); return redirect("/orbis")
 
@@ -516,7 +527,7 @@ def node_page():
     if "user" not in session: return redirect("/")
     cfg, u, repos, adm = load_config(), load_users(), load_repos(), bool(session.get("is_admin"))
     tab, msg = request.args.get("tab", "home"), session.pop("msg", None)
-    mdl = modal_html(orbis_intel.get_server_ip(), next(iter(repos), "orbis-starter"))
+    mdl = modal_html(getattr(orbis_intel, 'get_server_ip', lambda: '127.0.0.1')(), next(iter(repos), "orbis-starter"))
     if adm:
         return render_template_string(NODE_HTML, is_admin=True, tab=tab, cfg=cfg, msg=msg, all_users=u, repo_count=len(repos), topbar=topbar_html("settings" if tab=="settings" else "node", True), modal=mdl)
     me = u.get(session["user"])
@@ -571,6 +582,23 @@ def api_v1_agent_chat():
         reply = ask_twin(f"{persona}\nTask: {prompt}", default_sibling="ritam", is_master=bool(get_current_role()=="admin" or session.get("is_master")), memory_file=mem_path)
     orbis_memory.append({"type": "AGENT_CHAT", "agent": ag_name, "prompt": prompt, "reply": reply[:240]})
     return jsonify({"ok": True, "agent": ag_name, "reply": reply})
+
+
+
+# WRAP_ASK_TWIN_LOCAL
+from orbis_admin_ext import _smart_local_ai as _orbis_local_fallback
+if 'ask_twin' in globals() and callable(ask_twin):
+    _orig_ask_twin = ask_twin
+    def ask_twin(prompt, *args, **kwargs):
+        res = _orig_ask_twin(prompt, *args, **kwargs)
+        if isinstance(res, str) and ('Gemini API error' in res or 'API key not valid' in res or 'INVALID_ARGUMENT' in res):
+            return _orbis_local_fallback(prompt)
+        return res
+
+
+from orbis_admin_ext import register_admin_ext
+register_admin_ext(app)
+
 
 if __name__ == "__main__":
     orbis_servers.start_dual_servers()

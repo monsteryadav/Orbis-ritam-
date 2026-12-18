@@ -126,7 +126,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
         {% for a in agents %}<option value="{{ a.name }}">{{ a.name }} ({{ a.category }})</option>{% endfor %}
       </select><p class="muted">Select an agent to frame instructions and escalate actions.</p>
     </div>
-    <div class="card"><h3><span>◈ Ritam AI · Agent Console</span><span style="display:flex;gap:5px"><button type="button" class="btn btn-sm" style="background:#1E293B" onclick="prefillOs('@orbis ')">✦ @orbis</button><button type="button" class="btn btn-sm" style="background:#1E293B" onclick="prefillOs('@both ')">◈ @both</button><button type="button" class="btn btn-sm" style="background:#7F1D1D" onclick="prefillOs('forget: ')">🧹 Forget</button></span></h3>
+    <div class="card"><h3><span>◈ Ritam AI · Agent Console</span><span style="display:flex;gap:5px"><button type="button" class="btn btn-sm" style="background:#1E293B" onclick="prefillOs('@orbis ')">✦ @orbis</button><button type="button" class="btn btn-sm" style="background:#7F1D1D" onclick="prefillOs('forget: ')">🧹 Forget</button></span></h3>
       <div class="chat-log" id="osChatLog"><div class="bubble a">Ready. Instruct an agent or escalate a task for approval.</div></div>
       <form onsubmit="sendOsChat(event)" style="display:flex;gap:8px">
         <input id="osPrompt" placeholder="Instruct active agent..." style="margin:0" required>

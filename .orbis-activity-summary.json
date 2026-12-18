@@ -1,0 +1,1162 @@
+[
+  {
+    "timestamp": "2026-12-18T18:11:39.527045Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: How are you"
+  },
+  {
+    "timestamp": "2026-12-18T18:11:23.332921Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:03:00.307300Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:02:51.406422Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T17:44:43.910976Z",
+    "user": "ritam",
+    "action": "AGENT_CREATED",
+    "summary": "ritam -> AGENT_CREATED: Agent Ritam 1 (Engineering)"
+  },
+  {
+    "timestamp": "2026-12-18T17:36:53.064550Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 2d4e2213c3bc43729121c3a79e7ed83c -> rejected"
+  },
+  {
+    "timestamp": "2026-12-18T17:32:33.775989Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 382de5a5e5fe4b969e3efe7793bbe597 -> rejected"
+  },
+  {
+    "timestamp": "2026-12-18T17:32:27.601197Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:31:18.069262Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: satyam1yadav12@gmail.com: Member login"
+  },
+  {
+    "timestamp": "2026-12-18T17:26:05.987270Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: satyam1yadav12@gmail.com: Member login"
+  },
+  {
+    "timestamp": "2026-12-18T17:14:32.643388Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 8a52e8144f2e4fdf8f414a28e7d869fb -> rejected"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:34.933973Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:21.512540Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: satyam1yadav12@gmail.com: Member login"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:16.659887Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:10:03.412703Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system -> APP_EVENT: admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.659782Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.642663Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.632523Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.596586Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.605726Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 3d4650a495a84a449cea700bba0f6446 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.543632Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow cf9411ba5f054855a85ee1aed74fdac7 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:50.019553Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:50.011293Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:50.000778Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.964142Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.890173Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow f915f839825a4bcb9b30dfb71dff3725 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.812175Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow aaedc8a66fc941ef9ca237e9797b32a1 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.532448Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.525614Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.514875Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.492660Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.412543Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 5000dc25f74148a5af72fad13837d92f -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.380578Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 5665c605ccb041289a66485bf6e737ff -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.664397Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.648597Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.636606Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.611734Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.548509Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 2a6a3aeaa847467cb216907210efcabe -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.506615Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow fe0746d41d424b71a0d598ce98d6c797 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.708411Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.699795Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.692738Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.671321Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.619169Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 65fb810b157e47408614f3d6d1e7ddbe -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.574702Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 78d3372ee77e47aca2f87abcbed473c6 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:50:54.392091Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow ef9e4ff21d234adeafa29591d939cedd -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:50:54.357934Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 42d7bc6bc7124b7880faa20047813b74 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.284133Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.269569Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.250554Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.198374Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.096154Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 181b7f53c827492f9e98944f9b8d58b5 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.064706Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 14b2b918a3f343ceb3433bf5f41e56c6 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.512290Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.447836Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow bf86449930a9450caad6323f9e931de9 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.408920Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow d88a12328fb84e3aa2ff0d1c63d2d229 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:55.040731Z",
+    "user": "system",
+    "action": "INIT",
+    "summary": "system -> INIT: Orbis & Ritam twin architecture initialized for Satyam"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.159773Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.156392Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis -> CHAT_REPLY: Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.144253Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.121449Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.018941Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow e502a6b50145447e86c765f05efe7faa -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.001007Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 817dc37c0c34462eb41557208362c0f7 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T17:57:31.694718Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.256229Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both -> MASTER_CMD: [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.239661Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis -> APP_EVENT: Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.211963Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.134640Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system -> AUTOMATION: AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.104475Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 181b7f53c827492f9e98944f9b8d58b5 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.068296Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow 14b2b918a3f343ceb3433bf5f41e56c6 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.028717Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system -> CHAT_FACT: CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.537476Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis -> APP_EVENT: Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.520433Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system -> MASTER_AUTH: Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.482286Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system -> AUTOMATION: AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.456656Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow bf86449930a9450caad6323f9e931de9 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.414024Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam -> WORKFLOW_DECISION: Workflow d88a12328fb84e3aa2ff0d1c63d2d229 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:56.348281Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system -> CHAT_FACT: CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T15:46:55.043846Z",
+    "user": "system",
+    "action": "INIT",
+    "summary": "system -> INIT: Orbis & Ritam twin architecture initialized for Satyam"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:59.039103Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system -> AUTOMATION: AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T15:30:58.920354Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system -> CHAT_FACT: CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T14:48:50.792645Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system -> AUTOMATION: AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.275083Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:48:18.293527Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam: CHAT_REPLY -> Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:50:54.278283Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system: CHAT_FACT -> CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T15:50:54.362968Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 42d7bc6bc7124b7880faa20047813b74 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:50:54.402286Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow ef9e4ff21d234adeafa29591d939cedd -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:50:54.427007Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.515088Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system: CHAT_FACT -> CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.580329Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 78d3372ee77e47aca2f87abcbed473c6 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.627188Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 65fb810b157e47408614f3d6d1e7ddbe -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.648434Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.677149Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system: MASTER_AUTH -> Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.688528Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis: APP_EVENT -> Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.695234Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both: MASTER_CMD -> [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.703345Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T15:53:26.710553Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam: CHAT_REPLY -> Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.436987Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system: CHAT_FACT -> CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.515560Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow fe0746d41d424b71a0d598ce98d6c797 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.556656Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 2a6a3aeaa847467cb216907210efcabe -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.579678Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.618678Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system: MASTER_AUTH -> Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.632344Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis: APP_EVENT -> Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.639403Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both: MASTER_CMD -> [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.654203Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:13.672453Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam: CHAT_REPLY -> Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.083955Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Run Hello"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.092556Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Escape"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.318923Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system: CHAT_FACT -> CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.385979Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 5665c605ccb041289a66485bf6e737ff -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.423306Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 5000dc25f74148a5af72fad13837d92f -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.448130Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.499056Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system: MASTER_AUTH -> Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.508797Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis: APP_EVENT -> Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.517581Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both: MASTER_CMD -> [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.528452Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:01:50.535310Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam: CHAT_REPLY -> Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.447980Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Run Hello"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.458977Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Escape"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.471335Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.746920Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system: CHAT_FACT -> CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.822677Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow aaedc8a66fc941ef9ca237e9797b32a1 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.863460Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.899946Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow f915f839825a4bcb9b30dfb71dff3725 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.924101Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.934310Z",
+    "user": "system",
+    "action": "AGENT_UPDATE",
+    "summary": "system: AGENT_UPDATE -> AGENT_UPDATE"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.939566Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Review invoice"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.944739Z",
+    "user": "admin",
+    "action": "DECISION",
+    "summary": "admin: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.974174Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system: MASTER_AUTH -> Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:49.994002Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis: APP_EVENT -> Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:50.005590Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both: MASTER_CMD -> [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:50.014262Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:03:50.028697Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam: CHAT_REPLY -> Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.178961Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Run Hello"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.190755Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Escape"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.202710Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.479172Z",
+    "user": "system",
+    "action": "CHAT_FACT",
+    "summary": "system: CHAT_FACT -> CHAT_FACT"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.551972Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow cf9411ba5f054855a85ee1aed74fdac7 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.581536Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.612685Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 3d4650a495a84a449cea700bba0f6446 -> approved"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.635574Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.641297Z",
+    "user": "system",
+    "action": "AGENT_UPDATE",
+    "summary": "system: AGENT_UPDATE -> AGENT_UPDATE"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.647081Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Review invoice"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:41.662887Z",
+    "user": "admin",
+    "action": "DECISION",
+    "summary": "admin: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.340015Z",
+    "user": "system",
+    "action": "PREVIEW",
+    "summary": "system: PREVIEW -> PREVIEW"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.604342Z",
+    "user": "system",
+    "action": "MASTER_AUTH",
+    "summary": "system: MASTER_AUTH -> Satyam verified via secret master code"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.626036Z",
+    "user": "orbis",
+    "action": "APP_EVENT",
+    "summary": "orbis: APP_EVENT -> Deployed neon clock to 1525"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.635807Z",
+    "user": "both",
+    "action": "MASTER_CMD",
+    "summary": "both: MASTER_CMD -> [BOTH] Audit agents"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.646955Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Audit agents -> A: Orbis reply"
+  },
+  {
+    "timestamp": "2026-12-18T16:10:43.663224Z",
+    "user": "ritam",
+    "action": "CHAT_REPLY",
+    "summary": "ritam: CHAT_REPLY -> Q: Audit agents -> A: Ritam reply"
+  },
+  {
+    "timestamp": "2026-12-18T17:09:52.799118Z",
+    "user": "orbis",
+    "action": "ORBIS_REPLY",
+    "summary": "orbis: ORBIS_REPLY -> **Gemini API error (400).** {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n"
+  },
+  {
+    "timestamp": "2026-12-18T17:09:52.806309Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system: ORBIS_AI -> Hello"
+  },
+  {
+    "timestamp": "2026-12-18T17:09:52.815740Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Hello -> A: **Gemini API error (400).** {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVA"
+  },
+  {
+    "timestamp": "2026-12-18T17:10:03.418390Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:10:03.426858Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:16.671112Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:16.686713Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:21.523494Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> satyam1yadav12@gmail.com: Member login"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:21.531478Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:34.953614Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:12:34.962676Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:13:02.794971Z",
+    "user": "system",
+    "action": "PREVIEW",
+    "summary": "system: PREVIEW -> PREVIEW"
+  },
+  {
+    "timestamp": "2026-12-18T17:13:04.863582Z",
+    "user": "system",
+    "action": "PREVIEW",
+    "summary": "system: PREVIEW -> PREVIEW"
+  },
+  {
+    "timestamp": "2026-12-18T17:14:32.637900Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T17:14:32.646829Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 8a52e8144f2e4fdf8f414a28e7d869fb -> rejected"
+  },
+  {
+    "timestamp": "2026-12-18T17:14:58.778948Z",
+    "user": "orbis",
+    "action": "ORBIS_REPLY",
+    "summary": "orbis: ORBIS_REPLY -> **Gemini API error (400).** {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n"
+  },
+  {
+    "timestamp": "2026-12-18T17:14:58.790544Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system: ORBIS_AI -> Hello"
+  },
+  {
+    "timestamp": "2026-12-18T17:14:58.806889Z",
+    "user": "orbis",
+    "action": "CHAT_REPLY",
+    "summary": "orbis: CHAT_REPLY -> Q: Hello -> A: **Gemini API error (400).** {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVA"
+  },
+  {
+    "timestamp": "2026-12-18T17:26:05.995296Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> satyam1yadav12@gmail.com: Member login"
+  },
+  {
+    "timestamp": "2026-12-18T17:26:06.011272Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:31:18.081287Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> satyam1yadav12@gmail.com: Member login"
+  },
+  {
+    "timestamp": "2026-12-18T17:31:18.088595Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:31:41.736312Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Orbis Coordinator: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T17:32:27.608419Z",
+    "user": "system",
+    "action": "APP_EVENT",
+    "summary": "system: APP_EVENT -> admin@northstar.com: Admin login"
+  },
+  {
+    "timestamp": "2026-12-18T17:32:27.615890Z",
+    "user": "system",
+    "action": "EVENT",
+    "summary": "system: EVENT -> EVENT"
+  },
+  {
+    "timestamp": "2026-12-18T17:32:33.771036Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T17:32:33.780135Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 382de5a5e5fe4b969e3efe7793bbe597 -> rejected"
+  },
+  {
+    "timestamp": "2026-12-18T17:36:23.871141Z",
+    "user": "system",
+    "action": "WORKFLOW",
+    "summary": "system: WORKFLOW -> Orbis Coordinator: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T17:36:53.058320Z",
+    "user": "admin@northstar.com",
+    "action": "DECISION",
+    "summary": "admin@northstar.com: DECISION -> DECISION"
+  },
+  {
+    "timestamp": "2026-12-18T17:36:53.068559Z",
+    "user": "ritam",
+    "action": "WORKFLOW_DECISION",
+    "summary": "ritam: WORKFLOW_DECISION -> Workflow 2d4e2213c3bc43729121c3a79e7ed83c -> rejected"
+  },
+  {
+    "timestamp": "2026-12-18T17:44:43.905700Z",
+    "user": "system",
+    "action": "AUTOMATION",
+    "summary": "system: AUTOMATION -> AUTOMATION"
+  },
+  {
+    "timestamp": "2026-12-18T17:44:43.914937Z",
+    "user": "ritam",
+    "action": "AGENT_CREATED",
+    "summary": "ritam: AGENT_CREATED -> Agent Ritam 1 (Engineering)"
+  },
+  {
+    "timestamp": "2026-12-18T18:26:47.910993Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:26:58.210353Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:27:00.021134Z",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "summary": "system -> ORBIS_AI: Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:40:44.766200Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:47:03.280558Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:54:12.389004Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  },
+  {
+    "timestamp": "2026-12-18T18:54:20.313229Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  },
+  {
+    "timestamp": "2026-12-18T19:02:37.965314Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  },
+  {
+    "timestamp": "2026-12-18T19:15:11.275268Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  },
+  {
+    "timestamp": "2026-12-18T19:19:10.599145Z",
+    "source": ".orbis-memory.json",
+    "user": "system",
+    "action": "ORBIS_AI",
+    "verification": "\u23f3 PENDING_API_VERIFY",
+    "summary": "Hello"
+  }
+]
