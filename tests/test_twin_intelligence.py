@@ -31,7 +31,7 @@ class TestTwinIntelligenceAndPrimaryMemory(unittest.TestCase):
     def test_primary_memory_record_forget_and_dual_council(self):
         pm = primary_memory.PrimaryMemory()
         pm.record("APP_EVENT", "Deployed neon clock to 1525", "orbis")
-        with patch.object(orbis_twin_router, "_gemini_ask", side_effect=lambda p, **kw: "Ritam reply" if "Ritam" in p else "Orbis reply"):
+        with patch.object(orbis_twin_router, "run_orbis_ai", return_value="Orbis reply"), patch.object(orbis_twin_router, "run_ritam_ai", return_value="Ritam reply"):
             both_out = orbis_twin_router.ask_twin("@both Audit agents", default_sibling="orbis", is_master=True)
             self.assertIn("Orbis (Code & Build)", both_out)
             self.assertIn("Ritam (Agents & Operations)", both_out)
