@@ -69,7 +69,7 @@ class AgentRegistry:
                         item[key] = value
                     item["updated_at"] = _now(); found = item; break
             if found is None: return None
-            _write(self.path, items); OrbisMemory().append({"type": "DECISION", "id": workflow_id, "status": found["status"], "reviewer": reviewer}); return found
+            _write(self.path, items); OrbisMemory().append({"type": "AGENT_UPDATE", "id": agent_id}); return found
 
 class WorkflowQueue:
     def __init__(self, path=WORKFLOWS_FILE): self.path = Path(path)
@@ -96,7 +96,7 @@ class WorkflowQueue:
                     item["decision"] = {"reviewer": str(reviewer)[:200], "reason": str(reason)[:2000], "decided_at": _now()}
                     item["updated_at"] = _now(); found = item; break
             if found is None: return None
-            _write(self.path, items); return found
+            _write(self.path, items); OrbisMemory().append({"type": "DECISION", "id": workflow_id, "status": found["status"], "reviewer": reviewer}); return found
 
 agents = AgentRegistry()
 workflows = WorkflowQueue()
