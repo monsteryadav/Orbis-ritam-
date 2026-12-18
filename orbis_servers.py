@@ -1,3 +1,4 @@
+from orbis_memory import OrbisMemory
 import os, socket, threading
 from flask import Flask, send_from_directory, abort
 from werkzeug.serving import make_server
@@ -34,6 +35,7 @@ def serve_1525():
 
 def set_sandbox_html(html_code):
     open(os.path.join(BASE_DIR, "sandbox_preview.html"), "w", encoding="utf-8").write(html_code)
+    OrbisMemory().append({"type": "PREVIEW", "port": 1525, "bytes": len(html_code)})
 
 def start_dual_servers():
     started = {}

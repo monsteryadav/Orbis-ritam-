@@ -373,6 +373,11 @@ def run_approved_target(wf):
     base = pathlib.Path(__file__).resolve().parent
     t = (wf.get("payload") or {}).get("target", "").strip()
     if not t: return None
+    if t in ("ritam.json", "ritam"):
+        cli = base / "bin" / "orbis-ritam.js"
+        if not cli.exists(): return {"ok": False, "error": "bin/orbis-ritam.js not found"}
+        r = subprocess.run(["node", str(cli), "run"], cwd=str(base), capture_output=True, text=True, timeout=30)
+        return {"ok": r.returncode == 0, "out": r.stdout.strip(), "err": r.stderr.strip()}
     p = (base / t).resolve()
     if base not in p.parents or p.suffix != ".py" or not p.exists():
         return {"ok": False, "error": "Invalid script path"}
