@@ -548,5 +548,4 @@ def api_v1_servers_sandbox():
 
 if __name__ == "__main__":
     orbis_servers.start_dual_servers()
-    threading.Thread(target=start_port_2515, daemon=True).start()
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8080)), debug=False)
+    app.run(host="0.0.0.0", port=8080, debug=False)
