@@ -1,4 +1,5 @@
 from __future__ import annotations
+from orbis_memory import OrbisMemory
 import json, os, tempfile, threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,7 +35,7 @@ class PrimaryMemory:
         with _LOCK:
             rows = self.load()
             rec = {"ts": _now(), "kind": kind, "sibling": sibling, "detail": str(detail)[:2000], "meta": meta or {}}
-            rows.append(rec); self._save(rows); return rec
+            rows.append(rec); self._save(rows); OrbisMemory().append({'type': kind, 'sibling': sibling, 'detail': str(detail)[:160]}); return rec
 
     def remove(self, query):
         q = str(query).strip().casefold()

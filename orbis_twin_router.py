@@ -3,7 +3,8 @@ import importlib.machinery, importlib.util, os, re, secrets
 from primary_memory import PrimaryMemory
 from orbis_memory import OrbisMemory
 from orbis_automation import AgentRegistry, WorkflowQueue
-from orbis_intelligence import query_orbis as _gemini_ask
+from orbis_ai_engine import run_orbis_ai
+from ritam_ai_engine import run_ritam_ai
 
 def _load_doc(path):
     try:
@@ -65,7 +66,7 @@ def ask_twin(prompt, default_sibling="orbis", is_master=False, memory_file=".orb
     def _call(sib):
         const = _load_doc("Ritam.intelligence" if sib == "ritam" else "Orbis.intelligence")
         sys_prompt = f"{const}\n{master_note}\n\n{ctx}\n\nUser Message: {clean_q}"
-        ans = _gemini_ask(sys_prompt, is_admin=is_master, memory_file=memory_file)
+        ans = run_ritam_ai(clean_q, context=ctx, is_master=is_master, memory_file=memory_file) if sib == 'ritam' else run_orbis_ai(clean_q, context=ctx, is_master=is_master, memory_file=memory_file)
         pm.record("CHAT_REPLY", f"Q: {clean_q[:80]} -> A: {ans[:160]}", sibling=sib)
         return ans
 
