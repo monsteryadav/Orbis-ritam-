@@ -39,6 +39,16 @@ def _memory_context(memory_file=None, query="", limit=30):
     return encoded[-16000:] if encoded else "[]"
 
 
+
+def receive_gemini_response(raw_bytes):
+    """Parse structured response returned from Google Gemini API."""
+    data = json.loads(raw_bytes.decode("utf-8"))
+    candidates = data.get("candidates") or []
+    if not candidates:
+        return ""
+    parts = candidates[0].get("content", {}).get("parts", [])
+    return "\n".join(p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")).strip()
+
 def query_orbis(prompt, **kwargs):
     """Call Gemini. No unauthenticated third-party fallback is used."""
     if not isinstance(prompt, str) or not prompt.strip():
@@ -78,14 +88,8 @@ def query_orbis(prompt, **kwargs):
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=45) as response:
-            data = json.loads(response.read().decode("utf-8"))
-        candidates = data.get("candidates") or []
-        if not candidates:
-            feedback = data.get("promptFeedback", {}).get("blockReason", "No candidate returned")
-            return f"**Gemini did not return an answer:** {feedback}."
-        parts = candidates[0].get("content", {}).get("parts", [])
-        answer = "\n".join(p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text"))
-        return answer.strip() or "**Gemini returned an empty response.**"
+            answer = receive_gemini_response(response.read())
+        return answer or "**Gemini returned an empty response.**"
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:1200]
         return f"**Gemini API error ({exc.code}).** {detail}"
