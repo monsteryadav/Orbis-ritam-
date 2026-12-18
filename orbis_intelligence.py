@@ -92,3 +92,9 @@ def query_orbis(prompt, **kwargs):
         return f"**Orbis could not reach Gemini:** {exc}"
     except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         return f"**Invalid Gemini response:** {type(exc).__name__}: {exc}"
+
+
+def get_memory_context(query=""):
+    mem = OrbisMemory()
+    rows = mem.search(query) if query else mem.load()
+    return "\n".join(str(r) for r in rows[-8:])
