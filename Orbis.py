@@ -389,7 +389,7 @@ def run_approved_target(wf):
 def company_page():
     if "user" not in session: return redirect("/")
     r = "admin" if (session.get("is_admin") or session.get("role") == "admin" or session.get("user") == ADMIN_EMAIL) else (load_users().get(session.get("user"), {}).get("role") or "user").lower()
-    if r not in ("admin", "employee", "user"): r = "user"
+    if r not in ("admin", "employee"): return redirect("/node")
     wfs = workflow_queue.list()
     return render_template("company.html", agents=agent_registry.list(), workflows=wfs, pending_count=sum(1 for w in wfs if w.get("status")=="pending_approval"), memory=orbis_memory.load(), role=r, users=load_users(), topbar=topbar_html("company", r=="admin", load_users().get(session.get("user"), {})))
 

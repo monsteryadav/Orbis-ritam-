@@ -31,10 +31,7 @@ class TestCompanyAndExecutionHooks(unittest.TestCase):
         self.assertEqual(self.client.get("/company").status_code, 302)
 
         self._login("usr@test.com", False)
-        html_u = self.client.get("/company").get_data(as_text=True)
-        self.assertIn("ROLE: USER", html_u)
-        self.assertNotIn("Knowledge Brain", html_u)
-        self.assertNotIn("Users &amp; Roles", html_u)
+        self.assertEqual(self.client.get("/company").status_code, 302)
 
         self._login(Orbis.ADMIN_EMAIL, True)
         html_a = self.client.get("/company").get_data(as_text=True)

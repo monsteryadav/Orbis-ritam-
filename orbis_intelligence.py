@@ -1,5 +1,6 @@
-"""Gemini-backed Orbis intelligence with truthful identity and real JSON memory."""
 from __future__ import annotations
+"""Orbis Intelligence Engine — Workspace AI Grounded in OrbisMemory."""
+"""Orbis Intelligence Orbis intelligence with truthful identity and real JSON memory."""
 import json, os, urllib.error, urllib.request
 from pathlib import Path
 from orbis_memory import OrbisMemory

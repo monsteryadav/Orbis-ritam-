@@ -4,6 +4,7 @@ This module stores definitions and approval state. It deliberately does not
 pretend to execute external business actions; adapters can be attached later.
 """
 from __future__ import annotations
+from orbis_memory import OrbisMemory
 import json, os, tempfile, threading, uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -47,6 +48,7 @@ class AgentRegistry:
                   "enabled": False, "created_at": _now(), "updated_at": _now()}
         with _LOCK:
             items = self.list(); items.append(record); _write(self.path, items)
+        OrbisMemory().append({"type": "AUTOMATION", "id": record.get("id", ""), "status": record.get("status", "active")})
         return record
     def update(self, agent_id, **changes):
         allowed = {"name", "description", "category", "skills", "enabled"}
