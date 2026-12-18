@@ -69,7 +69,7 @@ class AgentRegistry:
                         item[key] = value
                     item["updated_at"] = _now(); found = item; break
             if found is None: return None
-            _write(self.path, items); return found
+            _write(self.path, items); OrbisMemory().append({"type": "DECISION", "id": workflow_id, "status": found["status"], "reviewer": reviewer}); return found
 
 class WorkflowQueue:
     def __init__(self, path=WORKFLOWS_FILE): self.path = Path(path)
@@ -84,6 +84,7 @@ class WorkflowQueue:
                 "created_at": _now(), "updated_at": _now(), "decision": None}
         with _LOCK:
             items = self.list(); items.append(item); _write(self.path, items)
+        OrbisMemory().append({"type": "WORKFLOW", "id": item["id"], "status": item["status"], "title": title})
         return item
     def decide(self, workflow_id, approved, reviewer, reason=""):
         with _LOCK:

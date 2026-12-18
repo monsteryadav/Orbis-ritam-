@@ -49,7 +49,7 @@ SHARED_HEAD = """<link rel="preconnect" href="https://googleapis.com"><link href
 
 def log_audit(actor, action):
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "local").split(",")[0].strip()
-    AUDIT_LOGS.insert(0, {"ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "actor": actor, "action": action, "ip": ip}); PrimaryMemory().record("APP_EVENT", f"{actor}: {action}")
+    AUDIT_LOGS.insert(0, {"ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "actor": actor, "action": action, "ip": ip}); PrimaryMemory().record("APP_EVENT", f"{actor}: {action}"); orbis_memory.append({"type": "EVENT", "actor": actor, "action": action})
     del AUDIT_LOGS[30:]
 
 def save_config(cfg):
