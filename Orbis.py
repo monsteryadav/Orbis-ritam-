@@ -249,7 +249,7 @@ document.querySelectorAll('.bot-body').forEach(el=>{
         const cBtn=document.createElement('button');cBtn.className='pill-btn';cBtn.textContent='Copy Code';
         cBtn.onclick=()=>{navigator.clipboard.writeText(pre.textContent);cBtn.textContent='Copied!';setTimeout(()=>cBtn.textContent='Copy Code',1500);};
         const rBtn=document.createElement('a');rBtn.className='pill-btn';rBtn.href='/ritam';rBtn.textContent='⚡ Run Test';
-        bar.append(cBtn,rBtn);w.append(pre,bar);el.appendChild(w);
+        const dBtn=document.createElement('button');dBtn.className='pill-btn';dBtn.textContent='⚡ Deploy 1525';dBtn.onclick=async()=>{const r=await fetch('/api/v1/servers/sandbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html:pre.textContent})});dBtn.textContent=r.ok?'✔ Live on 1525':'Admin Only';setTimeout(()=>dBtn.textContent='⚡ Deploy 1525',1800);};bar.append(cBtn,rBtn,dBtn);w.append(pre,bar);el.appendChild(w);
       }
     }
   }
