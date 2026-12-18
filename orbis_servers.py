@@ -44,7 +44,7 @@ def start_dual_servers():
             s = make_server("0.0.0.0", port, srv_app, threaded=True)
             threading.Thread(target=s.serve_forever, daemon=True).start()
             started[port] = True
-        except OSError:
+        except (OSError, SystemExit):
             started[port] = False
     return started
 
