@@ -6,7 +6,10 @@ ALLOWED_SOURCES = [
     '.orbis-memory.json',
     '.orbis-agents.json',
     '.orbis-workflows.json',
-    '.orbis-activity-summary.json'
+    '.orbis-activity-summary.json',
+    '.orbis-documents.json',
+    '.orbis-training-data.json',
+    '.orbis-knowledge-tree.json'
 ]
 
 def _cur_user():
@@ -64,6 +67,237 @@ def _verify_if_online(text):
     except Exception:
         return None
 
+
+import threading as _th, time as _tm
+
+_INF_TRAIN_RUNNING = False
+
+def _run_one_infinite_step():
+    key = (os.environ.get('GEMINI_API_KEY') or os.environ.get('ORBIS_API_KEY') or os.environ.get('GOOGLE_API_KEY') or '').strip()
+    if not key and os.path.exists('.env'):
+        for ln in open('.env', encoding='utf-8'):
+            if ln.strip().startswith(('GEMINI_API_KEY=', 'ORBIS_API_KEY=')):
+                key = ln.split('=', 1)[1].strip().strip('"').strip("'")
+                os.environ['GEMINI_API_KEY'] = key
+                break
+    if not key:
+        return False
+    data = _load_json('.orbis-training-data.json',
+    '.orbis-knowledge-tree.json', [])
+    pending = next((x for x in data if isinstance(x, dict) and x.get('status') == '⏳ PENDING_API_VERIFY'), None)
+    if not pending:
+        last_q = data[-1].get('question', 'Python & AI systems') if data and isinstance(data[-1], dict) else 'Python & AI systems'
+        pending = {
+            'timestamp': datetime.datetime.utcnow().isoformat() + 'Z',
+            'chain_id': f"chain_{len(data)+1}",
+            'status': '⏳ PENDING_API_VERIFY',
+            'question': f"Explore a new advanced concept building on: {last_q[:120]}"
+        }
+        data.append(pending)
+    q = pending['question']
+    existing_qs = [x.get('question', '')[:60] for x in data[-15:] if isinstance(x, dict)]
+    prompt = (
+        f"You are training an AI knowledge base.\n"
+        f"1. Answer this question clearly in 2-3 sentences:\n{q}\n"
+        f"2. On a new line starting strictly with 'NEXT_QUESTION:', invent ONE completely new, non-repetitive follow-up question "
+        f"(avoid these recent topics: {existing_qs}).\n"
+        f"3. On a new line starting strictly with 'KEY_SUMMARY:', write a 1-sentence core takeaway."
+    )
+    host = "generativelanguage" + ".googleapis.com"
+    url = f"https://{host}/v1beta/models/gemini-3.5-flash-lite:generateContent"
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode('utf-8')
+    req = urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            txt = json.loads(r.read().decode('utf-8'))['candidates'][0]['content']['parts'][0]['text'].strip()
+            ans_part, next_q, key_sum = txt, "", ""
+            if "NEXT_QUESTION:" in txt:
+                ans_part, rest = txt.split("NEXT_QUESTION:", 1)
+                if "KEY_SUMMARY:" in rest:
+                    next_q, key_sum = rest.split("KEY_SUMMARY:", 1)
+                else:
+                    next_q = rest
+            pending['answer'] = ans_part.strip()
+            pending['status'] = '✅ VERIFIED_TRAINED'
+            pending['trained_at'] = datetime.datetime.utcnow().isoformat() + 'Z'
+            ts_now = datetime.datetime.utcnow().isoformat() + 'Z'
+            if next_q.strip():
+                data.append({
+                    'timestamp': ts_now,
+                    'chain_id': f"chain_{len(data)+1}",
+                    'status': '⏳ PENDING_API_VERIFY',
+                    'question': next_q.strip(),
+                    'answer': 'Queued in infinite chain loop...'
+                })
+            _save_json('.orbis-training-data.json',
+    '.orbis-knowledge-tree.json', data[-500:])
+            # Save distilled takeaway directly into .orbis-activity-summary.json
+            sums = _load_json('.orbis-activity-summary.json', [])
+            if not isinstance(sums, list):
+                sums = []
+            sums.append({
+                'timestamp': ts_now,
+                'source': '.orbis-training-data.json',
+                'user': 'Ritam-AutoTrainer',
+                'action': 'CHAIN_LEARNED',
+                'summary': (key_sum.strip() or f"{q[:80]} -> {ans_part.strip()[:160]}")
+            })
+            _save_json('.orbis-activity-summary.json', sums[-500:])
+            return True
+    except Exception:
+        return False
+
+def _infinite_train_worker():
+    global _INF_TRAIN_RUNNING
+    while _INF_TRAIN_RUNNING:
+        ok = _run_one_infinite_step()
+        if not ok:
+            _INF_TRAIN_RUNNING = False
+            break
+        _tm.sleep(6)
+
+def start_infinite_training():
+    global _INF_TRAIN_RUNNING
+    if not _INF_TRAIN_RUNNING:
+        _INF_TRAIN_RUNNING = True
+        _th.Thread(target=_infinite_train_worker, daemon=True).start()
+    return _INF_TRAIN_RUNNING
+
+def stop_infinite_training():
+    global _INF_TRAIN_RUNNING
+    _INF_TRAIN_RUNNING = False
+
+
+_TREE_RUNNING = False
+
+def _load_tree():
+    t = _load_json('.orbis-knowledge-tree.json', None)
+    if not isinstance(t, dict) or 'nodes' not in t:
+        t = {'seed_id': 'node_0', 'nodes': {}}
+    return t
+
+def _save_tree(t):
+    _save_json('.orbis-knowledge-tree.json', t)
+
+def _plant_tree_seed(seed_topic):
+    ts = datetime.datetime.utcnow().isoformat() + 'Z'
+    t = {
+        'seed_id': 'node_0',
+        'nodes': {
+            'node_0': {
+                'id': 'node_0',
+                'parent_id': None,
+                'depth': 0,
+                'kind': '🌱 SEED',
+                'topic': seed_topic.strip() or 'Core Knowledge & Engineering',
+                'summary': 'Root seed node — waiting for expansion.',
+                'status': '⏳ PENDING',
+                'children': [],
+                'web_links': [],
+                'created_at': ts
+            }
+        }
+    }
+    _save_tree(t)
+    return t
+
+def _grow_one_tree_node():
+    key = (os.environ.get('GEMINI_API_KEY') or os.environ.get('ORBIS_API_KEY') or os.environ.get('GOOGLE_API_KEY') or '').strip()
+    if not key and os.path.exists('.env'):
+        for ln in open('.env', encoding='utf-8'):
+            if ln.strip().startswith(('GEMINI_API_KEY=', 'ORBIS_API_KEY=')):
+                key = ln.split('=', 1)[1].strip().strip('"').strip("'")
+                os.environ['GEMINI_API_KEY'] = key
+                break
+    if not key:
+        return False
+    t = _load_tree()
+    nodes = t['nodes']
+    if not nodes:
+        t = _plant_tree_seed('Software Engineering, AI & World Knowledge')
+        nodes = t['nodes']
+    # Breadth-first pick: shallowest PENDING node so the tree grows evenly from Seed -> Branches -> Leaves
+    pending_list = [n for n in nodes.values() if n.get('status') == '⏳ PENDING']
+    if not pending_list:
+        return False
+    pending_list.sort(key=lambda x: (x.get('depth', 0), x.get('id', '')))
+    cur = pending_list[0]
+    existing_topics = [n.get('topic', '') for n in list(nodes.values())[-25:]]
+    prompt = (
+        f"You are growing an organized hierarchical Knowledge Web-Tree.\n"
+        f"Current Node Topic: {cur['topic']} (Depth {cur['depth']})\n"
+        f"1. Write a clear, factual 2-sentence explanation starting with 'SUMMARY:'.\n"
+        f"2. Provide 2 distinct sub-topics (child branches/leaves) starting with 'BRANCH_1:' and 'BRANCH_2:' "
+        f"(must NOT duplicate these topics: {existing_topics}).\n"
+        f"3. Provide 1 cross-domain related concept starting with 'WEB_LINK:'."
+    )
+    host = "generativelanguage" + ".googleapis.com"
+    url = f"https://{host}/v1beta/models/gemini-3.5-flash-lite:generateContent"
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode('utf-8')
+    req = urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            txt = json.loads(r.read().decode('utf-8'))['candidates'][0]['content']['parts'][0]['text'].strip()
+            summary, b1, b2, wlink = txt, "", "", ""
+            for line in txt.splitlines():
+                ls = line.strip()
+                if ls.startswith('SUMMARY:'): summary = ls[8:].strip()
+                elif ls.startswith('BRANCH_1:'): b1 = ls[9:].strip()
+                elif ls.startswith('BRANCH_2:'): b2 = ls[9:].strip()
+                elif ls.startswith('WEB_LINK:'): wlink = ls[9:].strip()
+            ts = datetime.datetime.utcnow().isoformat() + 'Z'
+            cur['summary'] = summary
+            cur['status'] = '✅ GROWN'
+            cur['grown_at'] = ts
+            if cur['depth'] > 0:
+                cur['kind'] = '🌿 BRANCH' if cur['depth'] < 3 else '🍃 LEAF'
+            new_depth = cur['depth'] + 1
+            for btopic in (b1, b2):
+                if btopic and len(nodes) < 3000:
+                    nid = f"node_{len(nodes)}"
+                    nodes[nid] = {
+                        'id': nid,
+                        'parent_id': cur['id'],
+                        'depth': new_depth,
+                        'kind': '🌿 BRANCH' if new_depth < 3 else '🍃 LEAF',
+                        'topic': btopic,
+                        'summary': 'Queued leaf — waiting to sprout...',
+                        'status': '⏳ PENDING',
+                        'children': [],
+                        'web_links': [wlink] if wlink else [],
+                        'created_at': ts
+                    }
+                    cur['children'].append(nid)
+            if wlink:
+                cur['web_links'] = list(set(cur.get('web_links', []) + [wlink]))
+            _save_tree(t)
+            # Also log concise takeaway to .orbis-activity-summary.json
+            sums = _load_json('.orbis-activity-summary.json', [])
+            if isinstance(sums, list):
+                sums.append({'timestamp': ts, 'source': '.orbis-knowledge-tree.json', 'user': 'Knowledge-Tree', 'action': cur['kind'], 'summary': f"{cur['topic']}: {summary[:200]}"})
+                _save_json('.orbis-activity-summary.json', sums[-500:])
+            return True
+    except Exception:
+        return False
+
+def _tree_worker():
+    global _TREE_RUNNING
+    while _TREE_RUNNING:
+        if not _grow_one_tree_node():
+            _TREE_RUNNING = False
+            break
+        _tm.sleep(15)
+
+def start_tree_growth():
+    global _TREE_RUNNING
+    if not _TREE_RUNNING:
+        _TREE_RUNNING = True
+        _th.Thread(target=_tree_worker, daemon=True).start()
+
+def stop_tree_growth():
+    global _TREE_RUNNING
+    _TREE_RUNNING = False
+
 def _rebuild_activity_summary():
     existing = _load_json('.orbis-activity-summary.json', [])
     if not isinstance(existing, list):
@@ -92,13 +326,50 @@ def _rebuild_activity_summary():
                 item['verification'], item['note'] = res
     _save_json('.orbis-activity-summary.json', existing[-500:])
 
+def _sync_knowledge_tree():
+    nodes = {}
+    seen = set()
+    idx = 1
+    for ms in ALLOWED_SOURCES:
+        if ms in ('.orbis-activity-summary.json', '.orbis-knowledge-tree.json'):
+            continue
+        for it in _load_json(ms, []):
+            if isinstance(it, dict):
+                sig = it.get('id') or it.get('chain_id') or it.get('detail') or it.get('question') or it.get('summary') or json.dumps(it, sort_keys=True)
+                s_key = str(sig).strip()
+                if s_key in seen:
+                    continue
+                seen.add(s_key)
+                topic = it.get('question') or it.get('status') or it.get('kind') or it.get('type') or ms
+                ts = it.get('timestamp') or it.get('ts') or ''
+                nodes[f"mem_{idx}"] = {"type": "memory", "source": ms, "topic": str(topic)[:120], "timestamp": str(ts), "data": it}
+                idx += 1
+    s_idx = 1
+    for it in _load_json('.orbis-activity-summary.json', []):
+        if isinstance(it, dict):
+            topic = it.get('summary') or it.get('action') or 'Activity Summary'
+            ts = it.get('timestamp') or it.get('ts') or ''
+            nodes[f"sum_{s_idx}"] = {"type": "summary", "source": ".orbis-activity-summary.json", "topic": str(topic)[:120], "timestamp": str(ts), "data": it}
+            s_idx += 1
+    _save_json('.orbis-knowledge-tree.json', {"seed_id": "mem_1", "total_memory": len(seen), "total_summary": s_idx - 1, "nodes": nodes})
+
 def _read_source_records(src):
+    if src == '.orbis-knowledge-tree.json':
+        _sync_knowledge_tree()
     _rebuild_activity_summary()
     if src not in ALLOWED_SOURCES or not os.path.exists(src):
         return []
     raw = _load_json(src, [])
     fts = datetime.datetime.utcfromtimestamp(os.path.getmtime(src)).isoformat() + 'Z'
     out = []
+    if isinstance(raw, dict):
+        nodes = raw.get('nodes') if isinstance(raw.get('nodes'), dict) else raw
+        for idx_k, (k, item) in enumerate(nodes.items()):
+            title = (item.get('topic') or item.get('title') or str(k)) if isinstance(item, dict) else str(k)
+            ts = (item.get('timestamp') or item.get('ts') or fts) if isinstance(item, dict) else fts
+            out.append({'idx': idx_k, 'num': idx_k + 1, 'title': str(title), 'ts': str(ts), '_fmt': _fmt_ist(str(ts)), 'body': json.dumps(item, indent=2)})
+        out.reverse()
+        return out
     if isinstance(raw, list):
         for i, item in enumerate(raw):
             title = (item.get('verification') or item.get('action') or item.get('type') or item.get('kind') or item.get('name') or f'Record #{i+1}') if isinstance(item, dict) else f'Record #{i+1}'
@@ -190,10 +461,82 @@ def register_admin_ext(app):
             return jsonify({'ok': False, 'error': str(e)}), 400
 
 
+
+    @app.route('/api/admin/set-api-key', methods=['POST'])
+    def api_set_gemini_key():
+        if not _is_admin():
+            return jsonify({'ok': False, 'error': 'Admin only'}), 403
+        d = request.get_json(silent=True) or {}
+        key = str(d.get('api_key', '')).strip()
+        if not key:
+            return jsonify({'ok': False, 'error': 'Empty key'}), 400
+        os.environ['GEMINI_API_KEY'] = key
+        lines = [ln for ln in (open('.env', encoding='utf-8').readlines() if os.path.exists('.env') else []) if not ln.startswith('GEMINI_API_KEY=')]
+        lines.append(f"GEMINI_API_KEY={key}\n")
+        open('.env', 'w', encoding='utf-8').writelines(lines)
+        _auto_train_pending_via_api()
+        return jsonify({'ok': True})
+
+
+    @app.route('/api/admin/infinite-train', methods=['POST'])
+    def api_toggle_infinite_train():
+        if not _is_admin():
+            return jsonify({'ok': False}), 403
+        d = request.get_json(silent=True) or {}
+        if d.get('action') == 'stop':
+            stop_infinite_training()
+            return jsonify({'ok': True, 'running': False})
+        start_infinite_training()
+        return jsonify({'ok': True, 'running': True})
+
+    @app.route('/api/admin/run-training', methods=['POST'])
+    def api_run_online_training():
+        if not _is_admin():
+            return jsonify({'ok': False}), 403
+        _seed_training_data()
+        status_msg = "OK"
+        for _ in range(4):
+            status_msg = _auto_train_pending_via_api()
+            if status_msg != "OK":
+                break
+        data = _load_json('.orbis-training-data.json',
+    '.orbis-knowledge-tree.json', [])
+        done = sum(1 for x in data if isinstance(x, dict) and 'VERIFIED' in str(x.get('status', '')))
+        return jsonify({'ok': True, 'trained': done, 'total': len(data), 'status': status_msg})
+
     @app.route('/api/sources/counts', methods=['GET'])
     def api_source_counts():
-        _rebuild_activity_summary()
-        return jsonify({s: len(_read_source_records(s)) for s in ALLOWED_SOURCES})
+        try:
+            _rebuild_activity_summary()
+        except Exception:
+            pass
+        res = {}
+        for s in ALLOWED_SOURCES:
+            if s == '.orbis-knowledge-tree.json':
+                tn = _load_tree().get('nodes', {})
+                res[s] = len(tn) if isinstance(tn, dict) else 0
+            else:
+                raw = _load_json(s, [])
+                res[s] = len(raw) if isinstance(raw, (list, dict)) else 0
+        # Calculate unique memory cards (excluding summary) + summary cards
+        uniq = set()
+        for s in ALLOWED_SOURCES:
+            if s in ('.orbis-activity-summary.json', '.orbis-knowledge-tree.json'):
+                continue
+            if s == '.orbis-knowledge-tree.json':
+                tn = _load_tree().get('nodes', {})
+                if isinstance(tn, dict):
+                    for nid, nd in tn.items():
+                        uniq.add(f"tree:{nid}:{nd.get('topic','')}")
+                continue
+            for item in _load_json(s, []):
+                if isinstance(item, dict):
+                    sig = item.get('id') or item.get('chain_id') or item.get('detail') or item.get('question') or item.get('summary') or json.dumps(item, sort_keys=True)
+                    uniq.add(str(sig).strip())
+                else:
+                    uniq.add(str(item).strip())
+        res['_total_knowledge'] = f"{len(uniq)} + {res.get('.orbis-activity-summary.json', 0)}"
+        return jsonify(res)
 
     @app.route('/api/approvals/hidden', methods=['GET'])
     def api_get_hidden_approvals():
@@ -244,13 +587,188 @@ def register_admin_ext(app):
         if isinstance(raw, list) and isinstance(idx, int) and 0 <= idx < len(raw):
             raw.pop(idx)
             _save_json(src, raw)
-        return jsonify({'ok': True})
+            return jsonify({'ok': True})
+
+
+    @app.route('/knowledge-tree')
+    def banyan_knowledge_tree_page():
+        if not _is_admin():
+            return redirect('/company')
+        _sync_knowledge_tree()
+        raw = _load_json('.orbis-knowledge-tree.json', {})
+        nodes = raw.get('nodes', {}) if isinstance(raw, dict) else {}
+        items = []
+        for k, v in list(nodes.items())[:450]:
+            if isinstance(v, dict):
+                items.append({
+                    'id': k,
+                    'type': v.get('type', 'memory'),
+                    'source': v.get('source', '.orbis-memory.json'),
+                    'topic': str(v.get('topic', k))[:110],
+                    'ts': _fmt_ist(str(v.get('timestamp', '')))
+                })
+        return render_template_string('''<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Orbis Banyan Knowledge Tree</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060b10;color:#e6f4ea;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(10,18,26,.92);border-bottom:1px solid #1b3228;z-index:10;gap:8px;flex-wrap:wrap}
+.title{font-weight:700;font-size:15px;color:#6ee7b7;display:flex;align-items:center;gap:6px}
+.controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,a.btn{background:#12241d;color:#a7f3d0;border:1px solid #264d3d;border-radius:8px;padding:6px 10px;font-size:12px;text-decoration:none;cursor:pointer}
+button:active{transform:scale(.96)}
+input{background:#0b151c;border:1px solid #234236;color:#e6f4ea;border-radius:8px;padding:6px 10px;font-size:12px;width:150px}
+canvas{flex:1;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;bottom:14px;left:14px;right:14px;background:rgba(9,17,24,.94);border:1px solid #264d3d;border-radius:12px;padding:12px;z-index:10;display:none;max-height:36vh;overflow:auto}
+.hud h4{color:#34d399;font-size:13px;margin-bottom:4px}
+.hud p{font-size:12px;color:#cbd5e1;line-height:1.4;white-space:pre-wrap}
+.stat{font-size:11px;color:#94a3b8}
+</style></head><body>
+<div class="top">
+  <div class="title">🌳 Banyan Knowledge Tree <span class="stat" id="st"></span></div>
+  <div class="controls">
+    <input id="q" placeholder="Filter leaves..." oninput="draw()">
+    <button onclick="replay()">🌱 Grow Seed</button>
+    <button onclick="resetView()">🎯 Center</button>
+    <a class="btn" href="/company">← OS</a>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<div class="hud" id="hud">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <h4 id="ht">Seed Node</h4>
+    <button onclick="document.getElementById('hud').style.display='none'">✕</button>
+  </div>
+  <p id="hb"></p>
+</div>
+<script>
+const ITEMS = {{ items|tojson }};
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W, H, cam = {x:0, y:0, z:1}, growth = 0, animId = null, leafPts = [];
+
+function resize(){ W = cv.width = cv.clientWidth * devicePixelRatio; H = cv.height = cv.clientHeight * devicePixelRatio; }
+window.addEventListener('resize', resize); resize();
+
+const groups = {};
+ITEMS.forEach(it => { (groups[it.source] = groups[it.source] || []).push(it); });
+const srcKeys = Object.keys(groups);
+
+function replay(){
+  growth = 0;
+  if(animId) cancelAnimationFrame(animId);
+  function step(){
+    growth = Math.min(1, growth + 0.012);
+    draw();
+    if(growth < 1) animId = requestAnimationFrame(step);
+  }
+  animId = requestAnimationFrame(step);
+}
+function resetView(){ cam = {x:0, y:0, z:1}; draw(); }
+
+function drawBranch(x1,y1,x2,y2,w,col,prog){
+  if(prog <= 0) return {x:x1,y:y1};
+  const t = Math.min(1, prog);
+  const mx = (x1+x2)/2 + (y1-y2)*0.08;
+  const my = (y1+y2)/2 - Math.abs(x2-x1)*0.08;
+  const ex = x1 + (x2-x1)*t, ey = y1 + (y2-y1)*t;
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.quadraticCurveTo(mx, my, ex, ey);
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke();
+  return {x:ex, y:ey};
+}
+
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.translate(W/2 + cam.x, H*0.82 + cam.y);
+  ctx.scale(cam.z * devicePixelRatio, cam.z * devicePixelRatio);
+  leafPts = [];
+  const q = (document.getElementById('q').value || '').toLowerCase().trim();
+
+  // Soil & Seed glowing core
+  ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+  ctx.beginPath(); ctx.ellipse(0, 8, 260, 18, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI*2); ctx.fill();
+
+  // Main Banyan Trunk
+  const trunkH = 110;
+  const top = drawBranch(0, 0, 0, -trunkH, 14, '#5c4033', growth * 3.5);
+
+  // Primary Spreading Limbs & Aerial Prop Roots (creating a forest from one tree)
+  const n = Math.max(1, srcKeys.length);
+  srcKeys.forEach((src, i) => {
+    const spread = ((i / Math.max(1, n - 1)) - 0.5) * 2.3;
+    const limbLen = 130 + (i % 2) * 35;
+    const lx = top.x + Math.sin(spread) * limbLen;
+    const ly = top.y - Math.cos(spread * 0.65) * limbLen * 0.72;
+    const limbEnd = drawBranch(top.x, top.y, lx, ly, 7.5, '#6d4c3d', (growth - 0.2) * 2.5);
+
+    // Aerial Banyan Prop Root dropping down to root into the ground as a secondary trunk
+    if(growth > 0.45){
+      const rx = lx * 0.85;
+      const rootProg = (growth - 0.45) * 1.85;
+      drawBranch(rx, ly + (top.y - ly)*0.15, rx, 6, 3.2, 'rgba(120, 85, 65, 0.78)', rootProg);
+    }
+
+    // Sub-branches & Leaves for each memory/summary node
+    const arr = groups[src];
+    arr.forEach((it, j) => {
+      const ang = spread - 0.65 + ((j % 17) / 16) * 1.3;
+      const tier = Math.floor(j / 17);
+      const r = 38 + tier * 16 + (j % 5) * 7;
+      const bx = limbEnd.x + Math.sin(ang) * r;
+      const by = limbEnd.y - Math.cos(ang) * r * 0.78;
+      const bEnd = drawBranch(limbEnd.x, limbEnd.y, bx, by, 1.6, 'rgba(92, 128, 96, 0.45)', (growth - 0.45) * 2.2);
+
+      if(growth > 0.65){
+        const match = !q || it.topic.toLowerCase().includes(q) || it.source.toLowerCase().includes(q);
+        const isSum = it.type === 'summary';
+        ctx.beginPath();
+        ctx.arc(bEnd.x, bEnd.y, match ? (q ? 5.2 : 3.4) : 1.8, 0, Math.PI*2);
+        ctx.fillStyle = !match ? 'rgba(100,116,139,0.22)' : (isSum ? '#38bdf8' : '#34d399');
+        ctx.fill();
+        if(match) leafPts.push({x: bEnd.x, y: bEnd.y, it});
+      }
+    });
+  });
+  document.getElementById('st').textContent = `(${ITEMS.length} nodes · ${srcKeys.length} limbs)`;
+}
+
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = {x: e.clientX - cam.x, y: e.clientY - cam.y, sx: e.clientX, sy: e.clientY}; });
+cv.addEventListener('pointermove', e => { if(drag){ cam.x = e.clientX - drag.x; cam.y = e.clientY - drag.y; draw(); } });
+cv.addEventListener('pointerup', e => {
+  if(drag && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6){
+    const rect = cv.getBoundingClientRect();
+    const wx = ((e.clientX - rect.left)*devicePixelRatio - W/2 - cam.x) / (cam.z * devicePixelRatio);
+    const wy = ((e.clientY - rect.top)*devicePixelRatio - H*0.82 - cam.y) / (cam.z * devicePixelRatio);
+    let hit = null, best = 14;
+    leafPts.forEach(p => { const d = Math.hypot(p.x - wx, p.y - wy); if(d < best){ best = d; hit = p.it; } });
+    if(hit){
+      document.getElementById('ht').textContent = `${hit.type.toUpperCase()} · ${hit.source} (${hit.ts})`;
+      document.getElementById('hb').textContent = hit.topic;
+      document.getElementById('hud').style.display = 'block';
+    }
+  }
+  drag = null;
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.z = Math.max(0.4, Math.min(3.5, cam.z * (e.deltaY < 0 ? 1.12 : 0.9))); draw(); }, {passive:false});
+replay();
+</script></body></html>''', items=items)
 
     @app.route('/knowledge-source/<path:src>')
     @app.route('/knowledge-brain')
     def view_context_source_page(src='.orbis-memory.json'):
+        if request.path in ('/knowledge-tree', '/knowledge-brain'):
+            src = '.orbis-knowledge-tree.json'
+        if src == '.orbis-knowledge-tree.json':
+            src = '.orbis-knowledge-tree.json'
         if not _is_admin():
             return redirect('/')
+        if request.path in ('/knowledge-tree', '/knowledge-brain'):
+            src = '.orbis-knowledge-tree.json'
         if src not in ALLOWED_SOURCES:
             src = '.orbis-memory.json'
         records = _read_source_records(src)
@@ -351,7 +869,7 @@ def register_admin_ext(app):
             e.preventDefault(); e.stopPropagation(); location.href = "/company"; return;
           }
           if (location.pathname.startsWith("/knowledge-source")) return;
-          const srcList = [".orbis-primary-memory.json", ".orbis-memory.json", ".orbis-agents.json", ".orbis-workflows.json", ".orbis-activity-summary.json"];
+          const srcList = [".orbis-primary-memory.json", ".orbis-memory.json", ".orbis-agents.json", ".orbis-workflows.json", ".orbis-documents.json", ".orbis-training-data.json", ".orbis-knowledge-tree.json", ".orbis-activity-summary.json"];
           let el = e.target;
           while (el && el !== document.body) {
             const matched = srcList.filter(s => (el.innerText || "").includes(s));
@@ -360,6 +878,41 @@ def register_admin_ext(app):
           }
         }, true);
         document.addEventListener("DOMContentLoaded", async () => {
+
+            fetch("/api/sources/counts").then(r => r.json()).then(c => {
+              document.querySelectorAll(".src-row").forEach(row => {
+                const s = row.getAttribute("data-src") || (row.innerText.match(/\.orbis-[a-z-]+\.json/) || [])[0];
+                if (s && c[s] !== undefined && row.lastElementChild) {
+                  row.lastElementChild.textContent = String(c[s]);
+                }
+              });
+              
+        const card = Array.from(document.querySelectorAll(".card")).find(c => (c.innerText || "").includes("Connected Context Sources"));
+        if (card) {
+          const rows = Array.from(card.querySelectorAll("div")).filter(d => (d.innerText || "").includes(".orbis-workflows.json"));
+          const sample = rows[rows.length - 1];
+          [".orbis-documents.json", ".orbis-training-data.json", ".orbis-knowledge-tree.json"].forEach(extraSrc => {
+            if (!card.innerText.includes(extraSrc) && sample) {
+              const r = sample.cloneNode(true);
+              r.innerHTML = r.innerHTML.replace(".orbis-workflows.json", extraSrc);
+              const lc = r.lastElementChild;
+              if (lc) lc.textContent = String(c[extraSrc] ?? 0);
+              card.appendChild(r);
+            }
+          });
+        }
+
+        if (c._total_knowledge !== undefined) {
+                document.querySelectorAll("button, a, div, span").forEach(el => {
+                  if (el.children.length === 0) {
+                    const tx = (el.textContent || "").trim();
+                    if (/^Knowledge Tree\s*\([^)]+\)$/.test(tx)) el.textContent = `Knowledge Tree (${c._total_knowledge})`;
+                    if (/^Memory:\s*\d+$/.test(tx)) el.textContent = `Memory: ${c._total_knowledge}`;
+                  }
+                });
+              }
+            }).catch(() => {});
+
           const IS_ADMIN = __IS_ADMIN__, LOGGED_IN = __LOGGED_IN__;
           if (!LOGGED_IN) return;
           let counts = {}, hidden = [];
@@ -376,11 +929,13 @@ def register_admin_ext(app):
             b.onclick = async e => { e.preventDefault(); e.stopPropagation(); await fetch("/api/approvals/hide", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k})}); c.style.display = "none"; };
             c.appendChild(b);
           });
-          document.querySelectorAll("div, section, button, a, li").forEach(el => {
-            const t = (el.innerText || "").trim();
-            if (t.startsWith("Context Graph Explorer") && el.children.length <= 8) el.style.display = "none";
-            if (!IS_ADMIN && (t.startsWith("Knowledge Brain") || t.startsWith("Connected Context Sources")) && el.children.length <= 6) el.style.display = "none";
+          document.querySelectorAll(".card").forEach(c => {
+            if ((c.innerText || "").trim().startsWith("Context Graph Explorer")) c.style.display = "none";
           });
+          if (!IS_ADMIN) {
+            document.querySelectorAll(".tab").forEach(tb => { if ((tb.innerText || "").includes("Knowledge Brain")) tb.style.display = "none"; });
+            const kbPane = document.getElementById("tab-brain"); if (kbPane) kbPane.style.display = "none";
+          }
           if (IS_ADMIN) {
             const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4,div,p,span")).find(
               el => (el.innerText || "").trim() === "Connected Context Sources"
@@ -390,7 +945,17 @@ def register_admin_ext(app):
               card.style.webkitTapHighlightColor = "transparent";
               Array.from(card.children).forEach(row => {
                 const rt = (row.innerText || "").trim();
-                if (rt.includes(".orbis-primary-memory.json")) {
+                
+              if (counts._total_knowledge !== undefined) {
+                document.querySelectorAll("button, a, div, span").forEach(el => {
+                  if (el.children.length === 0) {
+                    const tx = (el.textContent || "").trim();
+                    if (/^Knowledge Tree\s*\([^)]+\)$/.test(tx)) el.textContent = `Knowledge Tree (${counts._total_knowledge})`;
+                    if (/^Memory:\s*\d+$/.test(tx)) el.textContent = `Memory: ${counts._total_knowledge}`;
+                  }
+                });
+              }
+              if (rt.includes(".orbis-primary-memory.json")) {
                   row.innerHTML = row.innerHTML.replace(/>\s*LIVE\s*</g, `>${counts[".orbis-primary-memory.json"] ?? 0}<`);
                 }
                 if (rt.includes(".json")) {
@@ -417,6 +982,9 @@ def register_admin_ext(app):
         js = js.replace("__IS_ADMIN__", str(_is_admin()).lower()).replace("__LOGGED_IN__", str(_cur_user() != 'guest').lower())
         response.set_data(html.replace('</body>', js + '</body>'))
         return response
+
+
+    register_termux_and_git(app)
 
 def register_termux_and_git(app):
     @app.route('/ritam', methods=['GET'])

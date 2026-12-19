@@ -157,7 +157,7 @@ input,select,textarea{width:100%;padding:9px 11px;background:#060911;border:1px 
 
 def topbar_html(active, is_admin, u=None, mode="user"):
     extra = '<a href="/admin/export" class="nb" style="border-color:#F59E0B;color:#F59E0B;">⬇ Export</a>' if is_admin else (f'<form action="/user/switch-role" method="POST" style="margin:0;"><button class="nb" style="border-color:#F59E0B;color:#F59E0B;">{"👤 User" if mode=="employee" else "💼 Emp"}</button></form>' if (u and u.get("is_employee")) else "")
-    return f'<nav class="topbar"><a href="/orbis" class="orb-btn" title="Open Orbis Intelligence">{BRAND_SVG}<span>ORBIS ✦</span></a><div class="nav"><a href="/node" class="nb {"active" if active=="node" else ""}">🌐 Orbis Node</a>{'<a href="/git" class="nb {"active" if active=="git" else ""}">📦 Orbis Git</a>' if is_admin else ''}{'<a href="/ritam" class="nb {"active" if active=="ritam" else ""}">💻 Ritam</a>' if is_admin else ''}<a href="/servers" class="nb {'active' if active=='servers' else ''}">🖥 Servers</a>{extra}<a href="/node?tab=settings" class="nb {"active" if active=="settings" else ""}">⚙</a><a href="/logout" class="nb" style="color:#F87171;">Exit</a></div></nav>'
+    return f'<nav class="topbar"><a href="/orbis" class="orb-btn" title="Open Orbis Intelligence">{BRAND_SVG}<span>ORBIS ✦</span></a><div class="nav"><a href="/node" class="nb {"active" if active=="node" else ""}">🌐 Orbis Node</a>{'<a href="/git" class="nb {"active" if active=="git" else ""}">📦 Orbis Git</a>' if is_admin else ''}{'<a href="/ritam" class="nb {"active" if active=="ritam" else ""}">💻 Ritam Terminal</a>' if is_admin else ''}<a href="/servers" class="nb {'active' if active=='servers' else ''}">🖥 Servers</a>{extra}<a href="/node?tab=settings" class="nb {"active" if active=="settings" else ""}">⚙</a><a href="/logout" class="nb" style="color:#F87171;">Exit</a></div></nav>'
 
 def modal_html(ip, repo="orbis-starter"):
     return f'<div id="srvModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove(\'open\')"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;"><h3>🔗 Local Testing Server (2515)</h3><button onclick="document.getElementById(\'srvModal\').classList.remove(\'open\')" class="btn btn-danger" style="padding:4px 9px;">✕</button></div><p style="font-size:0.8rem;color:#94A3B8;margin-top:6px;">Select and copy the link format for your device:</p><div class="lcard"><div style="font-size:0.7rem;color:#F59E0B;font-weight:700;">1. SAME DEVICE BROWSER</div><code style="display:block;color:#34D399;margin:6px 0;font-family:monospace;">ritam/host//2515</code><div style="display:flex;gap:8px;"><button class="btn" onclick="navigator.clipboard.writeText(\'ritam/host//2515\');this.textContent=\'✓ Copied!\'">Copy Link</button><a href="/ritam/host/2515/{repo}/" target="_blank" class="btn btn-gold">Open Live ↗</a></div></div><div class="lcard"><div style="font-size:0.7rem;color:#818CF8;font-weight:700;">2. OTHER DEVICES (SERVER IP: {ip})</div><code style="display:block;color:#34D399;margin:6px 0;font-family:monospace;">ritam//{ip}//2515</code><div style="display:flex;gap:8px;"><button class="btn" onclick="navigator.clipboard.writeText(\'ritam//{ip}//2515\');this.textContent=\'✓ Copied!\'">Copy Link</button><a href="http://{ip}:2515/ritam/{ip}/2515/{repo}/" target="_blank" class="btn btn-gold">Open Network ↗</a></div></div></div></div>'
@@ -224,9 +224,9 @@ body{background:#070A13;color:#F8FAFC;min-height:100vh;display:flex;flex-directi
   <div class="chat" id="chatBox">
     {% for m in chat %}
       {% if m.role == 'user' %}
-        <div class="msg user">{{ m.text }}</div>
+        <div class="msg user">{{ m.text or m.prompt or m.content }}</div>
       {% else %}
-        <div class="msg bot"><div class="bot-hdr">✦ Orbis Intelligence</div><div class="bot-body">{{ m.text }}</div></div>
+        <div class="msg bot"><div class="bot-hdr">✦ Orbis Intelligence</div><div class="bot-body">{{ m.text or m.content or m.reply or "Orbis Intelligence ready." }}</div></div>
       {% endif %}
     {% endfor %}
   </div>
@@ -277,7 +277,7 @@ def login():
     cfg = load_config(); t, tk = active_theme(cfg)
     e, p = request.form.get("username","").strip().lower(), request.form.get("password","")
     if ADMIN_PASS and e == ADMIN_EMAIL and secrets.compare_digest(p, ADMIN_PASS):
-        session["user"], session["is_admin"] = ADMIN_EMAIL, True; log_audit(ADMIN_EMAIL, "Admin login"); return redirect("/node")
+        session["user"], session["is_admin"], session["role"] = ADMIN_EMAIL, True, "admin"; log_audit(ADMIN_EMAIL, "Admin login"); return redirect("/node")
     u = load_users()
     if e in u and verify_pw(u[e]["password"], p):
         if u[e].get("suspended"): return render_template_string(AUTH_HTML, is_signup=False, cfg=cfg, t=t, t_key=tk, msg=None, error="Account suspended.")
@@ -329,7 +329,7 @@ def orbis_ai_route():
             handled, ans = check_master_command(q, session)
             if not handled:
                 ans = _safe_ask_twin(q, default_sibling="orbis", is_master=bool(adm or session.get("is_master")), memory_file=os.getenv("ORBIS_MEMORY_FILE", str(_PROJECT_DIR / ".orbis-memory.json")))
-            chat_list.append({"q": q, "a": ans}); del chat_list[:-30]
+            chat_list.extend([{"role": "user", "text": q}, {"role": "assistant", "text": ans}]); del chat_list[:-40]
             if logged_in and usr in u: save_users(u)
             else: session.modified = True
     return render_template_string(ORBIS_AI_HTML, brand=BRAND_SVG, is_admin=adm, logged_in=logged_in, name=name, chat=chat_list, theme=session.get("theme", "daylight"))
@@ -516,7 +516,7 @@ GIT_HTML = """<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewp
 {% if debug_out %}<pre style="margin-top:12px;background:#060911;border:1px solid #334155;padding:11px;border-radius:10px;font-size:0.78rem;color:#A5B4FC;white-space:pre-wrap;">{{ debug_out }}</pre>{% endif %}
 </div></div></main></div>{{ modal|safe }}</body></html>"""
 
-RITAM_HTML = """<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ritam</title>""" + SHARED_HEAD + """<style>""" + SHARED_CSS + """.term{background:#05080F;border:1px solid #1E293B;border-radius:12px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;min-height:280px;max-height:400px;overflow-y:auto}</style></head><body><div class="shell">{{ topbar|safe }}<main><div class="panel"><h3><span>💻 Ritam System Shell</span><button type="button" class="btn btn-gold" onclick="document.getElementById('srvModal').classList.add('open')">🔗 Server 2515 Links</button></h3>
+RITAM_HTML = """<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ritam Terminal</title>""" + SHARED_HEAD + """<style>""" + SHARED_CSS + """.term{background:#05080F;border:1px solid #1E293B;border-radius:12px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;min-height:280px;max-height:400px;overflow-y:auto}</style></head><body><div class="shell">{{ topbar|safe }}<main><div class="panel"><h3><span>💻 Ritam System Shell</span><button type="button" class="btn btn-gold" onclick="document.getElementById('srvModal').classList.add('open')">🔗 Server 2515 Links</button></h3>
 <div class="term" id="tb"><div style="color:#94A3B8;margin-bottom:8px;">Ritam Shell ({{ cwd }}) • Run real system commands or 'orbis &lt;question&gt;'</div>{% for x in logs %}<div style="margin-bottom:8px;"><div style="color:#34D399;">ritam@orbis:~$ {{ x.cmd }}</div><pre style="white-space:pre-wrap;color:#E2E8F0;">{{ x.out }}</pre></div>{% endfor %}</div>
 <form action="/ritam/run" method="POST" style="display:flex;gap:8px;margin-top:10px;"><input name="cmd" placeholder="ls, pwd, python script.py, orbis flask route, clear..." required autofocus><button class="btn">Run</button></form>
 </div></main></div>{{ modal|safe }}<script>const t=document.getElementById('tb');if(t)t.scrollTop=t.scrollHeight;</script><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script>document.querySelectorAll(".md-ans").forEach(e=>{if(window.marked)e.innerHTML=marked.parse(e.textContent)});</script></body></html>"""
@@ -589,7 +589,7 @@ def api_v1_agent_chat():
 from orbis_admin_ext import _smart_local_ai as _orbis_local_fallback
 if 'ask_twin' in globals() and callable(ask_twin):
     _orig_ask_twin = ask_twin
-    def ask_twin(prompt, *args, **kwargs):
+    def _raw_ask_twin(prompt, *args, **kwargs):
         res = _orig_ask_twin(prompt, *args, **kwargs)
         if isinstance(res, str) and ('Gemini API error' in res or 'API key not valid' in res or 'INVALID_ARGUMENT' in res):
             return _orbis_local_fallback(prompt)
@@ -603,3 +603,29 @@ register_admin_ext(app)
 if __name__ == "__main__":
     orbis_servers.start_dual_servers()
     app.run(host="0.0.0.0", port=8080, debug=False)
+
+# _wrapped_ask_twin_done
+def ask_twin(prompt, *args, **kwargs):
+    from orbis_admin_ext import _smart_local_ai
+    try:
+        res = _raw_ask_twin(prompt, *args, **kwargs)
+    except Exception:
+        res = ""
+    if not res or "Gemini API error" in str(res) or "API key not valid" in str(res) or "400" in str(res):
+        return _smart_local_ai(prompt, sibling=kwargs.get("default_sibling", "orbis"))
+    return res
+
+
+# GUARANTEE_TWIN_STR
+_prev_ask_twin = ask_twin
+def ask_twin(prompt, *args, **kwargs):
+    from orbis_admin_ext import _smart_local_ai
+    try:
+        out = _prev_ask_twin(prompt, *args, **kwargs)
+    except Exception:
+        out = ""
+    if isinstance(out, dict):
+        out = out.get("reply") or out.get("text") or out.get("answer") or ""
+    if not out or not str(out).strip() or "Gemini API error" in str(out) or "API key not valid" in str(out):
+        return _smart_local_ai(prompt, sibling=kwargs.get("default_sibling", "orbis"))
+    return str(out)

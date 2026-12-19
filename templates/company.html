@@ -44,7 +44,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
     <div class="tabs">
       <button class="tab active" onclick="showTab('agents',this)">AI Agents ({{ agents|length }})</button>
       {% if role in ("admin", "employee") %}<button class="tab" onclick="showTab('approvals',this)">Approvals ({{ pending_count }})</button>{% endif %}
-      {% if role in ("admin", "employee") %}<button class="tab" onclick="showTab('brain',this)">Knowledge Brain ({{ memory|length }})</button>{% endif %}
+      {% if role in ("admin", "employee") %}<button class="tab" onclick="showTab('brain',this)">Knowledge Tree ({{ memory|length }})</button>{% endif %}
       <button class="tab" onclick="showTab('chat',this)">Chat &amp; Agents</button>
       {% if role == "admin" %}<button class="tab" onclick="showTab('users',this)">Users &amp; Roles ({{ users|length }})</button>{% endif %}
     </div>
@@ -137,7 +137,6 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
       <button class="btn" style="width:100%" onclick="escalateLast()">+ Queue Last Task</button>
     </div>
   </div></div>
-</div>
 
   {% if role == "admin" %}
   <div id="tab-users" class="pane"><div class="card"><h3>Admin User &amp; Role Manager</h3>
@@ -155,6 +154,7 @@ input,select,textarea{width:100%;padding:9px 11px;margin-bottom:10px;border-radi
   {% endif %}
 
 {% endif %}
+</div>
 <script>
 let lastTask='';
 function prefillOs(p){const i=document.getElementById('osPrompt')||document.getElementById('chatInput');if(i){i.value=p;i.focus();}}
